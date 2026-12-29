@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>2027 Peloton Goals</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12505c">
+<link rel="icon" href="../shared/icon-192.png"><link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1719);--ink:light-dark(#10272c,#e8f3f3);--soft:light-dark(#52696e,#9db5b8);--track:light-dark(#12505c,#12424c);--deep:light-dark(#0b3a44,#0a2c34);--line:light-dark(#d8e3e4,#27393d);--old:light-dark(#b9cdd0,#3f5a60);--new:light-dark(#12505c,#8fe3d6);--you:#8fe3d6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:32px}p{margin:0}
+.band{padding:28px max(16px,calc((100vw - 1000px)/2))}
+.btn{text-decoration:none}
+button,.file,.btn{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;padding:9px 16px;border-radius:6px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center}
+:focus-visible,.file:focus-within{outline:3px solid var(--you);outline-offset:2px;box-shadow:0 0 0 2px #10272c}
+input[type=text]{font:500 16px Barlow,system-ui,sans-serif;width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.soft{color:var(--soft)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script src="../shared/supabase.js"></script><script src="../shared/config.js"></script><script src="../shared/app.js" data-app="peloton"></script>
+</head><body>
+
+<style>
+#top{background:var(--track);color:#fff;padding-bottom:0}
+#top h1{font-size:44px}#top .row{justify-content:space-between}
+.file{background:var(--you);color:#10272c;border-color:var(--you)}.file input{position:absolute;opacity:0;width:1px;height:1px}
+#msg{margin-top:12px;padding:12px 14px;background:var(--deep);border-radius:6px}#msg .row{margin-top:10px}
+#lanes{background:var(--track);color:#fff;padding-top:20px;padding-bottom:0}
+.lane{border-top:4px solid #fff;padding:14px 0 16px}.lane:last-child{border-bottom:4px solid #fff}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px}
+.big{font-size:46px}.big small{font:500 17px Barlow,system-ui,sans-serif}
+.run{position:relative;height:26px;margin:28px 0 24px;background:var(--deep);border-right:8px double #fff}
+.fill{height:100%;background:var(--you);transition:width .5s}
+.pin{position:absolute;font-size:14px;font-weight:600;white-space:nowrap}
+.pin.a{bottom:100%;color:var(--you)}.pin.b{top:100%}
+.tick{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff}
+</style>
+<header class="band" id="top">
+ <div class="row"><div><h1>Beat 2026</h1><p id="when">Loading your totals</p></div>
+ <div class="row"><a class="btn" href="../">Home</a><label class="file">Import Peloton CSV<input type="file" id="csv" accept=".csv,text/csv"></label></div></div>
+ <div id="msg" role="status" hidden></div>
+</header>
+<main>
+<section class="band" id="lanes"></section>
+
+<style>#goals{background:var(--deep);color:#fff}#gf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0;max-width:760px}@media(max-width:600px){#gf{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<section class="band" id="goals"><h2>Your goals</h2>
+ <p style="margin-top:6px;max-width:62ch">Starts at your 2026 totals. The stretch goal is your 2026 pace carried across a full year.</p>
+ <div id="gf"><label>Minutes<input type="text" inputmode="decimal" id="g-min"></label><label>Strength min<input type="text" inputmode="decimal" id="g-str"></label><label>Bike mi<input type="text" inputmode="decimal" id="g-bike"></label><label>Walk mi<input type="text" inputmode="decimal" id="g-walk"></label><label>Anna min<input type="text" inputmode="decimal" id="g-anna"></label></div>
+ <style>#week{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin:0 0 14px;font-size:18px;font-weight:600}#week label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}#week input{width:22px;height:22px;margin:0;accent-color:var(--you);cursor:pointer}@media(max-width:600px){#week{display:grid}}</style>
+ <div id="week" role="group" aria-label="Weekly goals on your schedule"><span id="w-min"></span><label><input type="checkbox" id="k-walk"><span id="w-walk"></span></label><label><input type="checkbox" id="k-bike"><span id="w-bike"></span></label><label><input type="checkbox" id="k-str"><span id="w-str"></span></label><label><input type="checkbox" id="k-anna"><span id="w-anna"></span></label></div>
+ <div class="row"><button id="g26">Use 2026 totals</button><button id="gs" hidden>Use stretch goals</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),K=['min','str','bike','walk','anna'],NAME={min:'minutes',str:'strength minutes',bike:'bike miles',walk:'walking miles',anna:'minutes with Anna Greenberg'},
+ MON='January February March April May June July August September October November December'.split(' '),
+ pad=n=>String(n).padStart(2,'0'),id=(y,m)=>y+'-'+pad(m+1),
+ r2=n=>Math.round(n*100)/100,f=(k,n)=>n.toLocaleString('en-US',{maximumFractionDigits:k==='bike'||k==='walk'?1:0}),
+ zero=()=>({min:0,str:0,bike:0,walk:0,anna:0});
+const CK=['walk','bike','str','anna'];
+// The stretch goals are personal numbers, so they are saved in settings/stretch and not written here.
+let stretch=null,week={},db=null,months={},goals=null,info=null,loaded=false,pending=null,undo=null;
+const get=(y,m)=>months[id(y,m)]||zero(),
+ sum=(y,k)=>MON.reduce((s,_,m)=>s+(+get(y,m)[k]||0),0),
+ goal=k=>goals?.[k]>0?goals[k]:r2(sum(2026,k));
+
+function say(text,btns=[]){
+ const b=$('msg');b.replaceChildren();b.hidden=!text;if(!text)return;
+ const p=document.createElement('p');p.textContent=text;p.style.whiteSpace='pre-line';b.append(p);
+ if(btns.length){const r=document.createElement('div');r.className='row';for(const[t,fn]of btns){const x=document.createElement('button');x.textContent=t;x.onclick=fn;r.append(x)}b.append(r)}
+}
+const put=(el,v)=>{if(document.activeElement!==el)el.value=v};
+function render(){
+ const now=new Date(),y=now.getFullYear(),cur=y<2027?0:y>2027?11:now.getMonth(),
+  frac=y<2027?0:y>2027?1:(Date.UTC(y,now.getMonth(),now.getDate())-Date.UTC(2027,0,1))/864e5/365;
+ $('when').textContent=!loaded?'Loading your totals':info?.last?'Workouts imported through '+info.last:y<2027?'Starts January 1, 2027':'No 2027 import yet';
+ $('lanes').innerHTML=K.map(k=>{
+  const g=goal(k),d=sum(2027,k),p=g?Math.min(100,d/g*100):0,q=frac*100,
+   before=MON.slice(0,cur).reduce((s,_,m)=>s+(+get(2027,m)[k]||0),0),t=Math.max(0,(g-before)/(12-cur)),
+   left=t-get(2027,cur)[k],gap=d-g*frac,won=g>0&&d>g,
+   note=won?'Goal beaten':left>0?`${f(k,left)} to go in ${MON[cur]}`:`${MON[cur]} target done`,
+   pos=x=>x>70?`right:${100-x}%`:`left:${x}%`;
+  return `<div class="lane"><div class="head"><p class="big">${f(k,d)} <small>of ${f(k,g)} ${NAME[k]}</small></p><p>${loaded?note:''}</p></div>
+  <div class="run"><div class="fill" style="width:${p}%"></div><i class="tick" style="left:${q}%"></i><span class="pin a" style="${pos(p)}">You</span><span class="pin b" style="${pos(q)}">Even pace${frac&&!won?`, you're ${f(k,Math.abs(gap))} ${gap<0?'behind':'ahead'}`:''}</span></div></div>`}).join('');
+ const per=(k,size,one,many)=>{const n=Math.max(1,Math.round(goal(k)/52/size));return n+' '+(n===1?one:many)};
+ $('week').hidden=!loaded;$('gs').hidden=!stretch;
+ $('w-min').textContent=`Each week: ${f('min',goal('min')/52)} total minutes`;
+ $('w-walk').textContent=f('walk',goal('walk')/52)+' walking miles';
+ $('w-bike').textContent=per('bike',5.2,'bike class','bike classes');
+ $('w-str').textContent=per('str',20,'strength class','strength classes');
+ $('w-anna').textContent=per('anna',10,'meditation','meditations');
+ for(const k of CK)$('k-'+k).checked=!!week[k];
+ K.forEach(k=>{const e=$('g-'+k);e.disabled=!loaded||!db;put(e,goal(k)||'')});
+}
+let chain=Promise.resolve();
+const save=(path,v)=>chain=chain.catch(()=>{}).then(()=>db.doc(path).set(v));
+const fail=()=>say("That didn't save. Check your connection and try again.");
+const num=s=>{const n=+String(s).replace(/,/g,'').trim();return Number.isFinite(n)&&n>=0?r2(n):null};
+const setGoals=v=>{if(!db||!loaded)return;goals=v;render();save('settings/goals',v).catch(fail)};
+$('gf').addEventListener('change',e=>{const k=e.target.id.slice(2),n=num(e.target.value);if(!n){say('Enter a goal above zero.');e.target.value=goal(k);return}setGoals({...(goals||{}),[k]:n})});
+$('week').addEventListener('change',()=>{week=Object.fromEntries(CK.map(k=>[k,$('k-'+k).checked]));save('settings/week',week).catch(fail)});
+$('g26').onclick=()=>setGoals({});$('gs').onclick=()=>setGoals({...stretch});
+
+function parse(t){
+ const rows=[];let r=[],c='',q=false;
+ for(let i=0;i<t.length;i++){const x=t[i];
+  if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+  else if(x==='"')q=true;else if(x===','){r.push(c);c=''}
+  else if(x==='\n'){r.push(c.replace(/\r$/,''));rows.push(r);r=[];c=''}else c+=x}
+ if(c||r.length){r.push(c.replace(/\r$/,''));rows.push(r)}return rows}
+function tally(t){
+ const [h,...rows]=parse(t.replace(/^\uFEFF/,'')),at=n=>h.indexOf(n),
+  T=at('Workout Timestamp'),L=at('Length (minutes)'),D=at('Fitness Discipline'),I=at('Instructor Name'),M=at('Distance (mi)'),X=at('Distance (km)');
+ if(T<0||L<0||D<0||(M<0&&X<0))return null;
+ const out={},n={2026:0,2027:0};let last='';
+ for(const r of rows){const s=(r[T]||'').slice(0,7);if(!/^202[67]-\d\d$/.test(s))continue;
+  const o=out[s]??=zero(),mi=M>=0?+r[M]||0:(+r[X]||0)*.621371;n[s.slice(0,4)]++;
+  if(r[T].slice(0,10)>last)last=r[T].slice(0,10);
+  o.min+=+r[L]||0;if(I>=0&&(r[I]||'').includes('Anna Greenberg'))o.anna+=+r[L]||0;if(r[D]==='Strength')o.str+=+r[L]||0;if(/^(Cycling|Bike Bootcamp)$/.test(r[D]))o.bike+=mi;else if(r[D]==='Walking')o.walk+=mi}
+ for(const o of Object.values(out))for(const k of K)o[k]=r2(o[k]);
+ return{out,n,last}}
+async function writeAll(set,inf){
+ say('Saving');
+ try{for(const[i,v]of Object.entries(set)){const a=months[i];if(!a||K.some(k=>a[k]!==v[k])){await save('months/'+i,v);months[i]=v}}
+  await save('settings/import',inf);info=inf;render();return true}catch{fail();return false}}
+$('csv').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ if(!db||!loaded){say('Your saved totals are still loading. Try the import again in a moment.');return}
+ let r;try{r=tally(await file.text())}catch{r=null}
+ if(!r){say("That doesn't look like Peloton's workout file. On the Peloton website, open Profile, then Workouts, then Download Workouts.");return}
+ if(!r.last){say('No 2026 or 2027 workouts in that file.');return}
+ pending=r;const s=(y,k)=>f(k,Object.entries(r.out).filter(([i])=>i.startsWith(y)).reduce((a,[,v])=>a+v[k],0)),
+  line=y=>r.n[y]?`${y}: ${r.n[y]} workouts, ${K.map(k=>s(y,k)+' '+NAME[k]).join(', ')}`:`${y}: none yet`;
+ say(line('2027')+'\n'+line('2026')+'\nSaving replaces the months found in this file.',[['Save',async()=>{
+  const old={},p=pending;for(const i in p.out)old[i]=months[i]||zero();undo={old,info};
+  if(await writeAll(p.out,{last:p.last}))say('Saved.',[['Undo',async()=>{if(await writeAll(undo.old,undo.info||{last:''}))say('Import undone.')}],['Close',()=>say('')]])}],['Cancel',()=>say('')]])};
+
+render();
+const slow=setTimeout(()=>{if(!loaded)say("Your saved totals haven't loaded. Check your connection, then reopen this page.")},10000);
+(async()=>{
+ db=await window.claude?.use?.('db')||null;if(!db)return;
+ const bad=()=>{if(!loaded)say("Couldn't load your saved totals. Reopen this page to try again.")};
+ db.collection('settings').onSnapshot(s=>{for(const d of s.docs){if(d.id==='goals')goals=d.data();if(d.id==='import')info=d.data();if(d.id==='week')week=d.data();if(d.id==='stretch')stretch=d.data()}render()},bad);
+ db.collection('months').onSnapshot(s=>{if(!s.docs.length&&s.metadata?.fromCache)return;
+  const n={};for(const d of s.docs){const v=d.data();n[d.id]={min:+v.min||0,str:+v.str||0,bike:+v.bike||0,walk:+v.walk||0,anna:+v.anna||0}}
+  months=n;if(!loaded){loaded=true;clearTimeout(slow);say('')}render()},bad);
+})();
+}
+</script></body></html>

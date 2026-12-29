@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Weight Tracker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12505c">
+<link rel="icon" href="../shared/icon-192.png"><link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1719);--ink:light-dark(#10272c,#e8f3f3);--soft:light-dark(#52696e,#9db5b8);--track:light-dark(#12505c,#12424c);--deep:light-dark(#0b3a44,#0a2c34);--line:light-dark(#d8e3e4,#27393d);--dot:light-dark(#7d9da3,#5f8188);--new:light-dark(#12505c,#8fe3d6);--you:#8fe3d6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.fig{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:32px}p{margin:0}
+.band{padding:28px max(16px,calc((100vw - 1000px)/2))}
+button,.file,.btn{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;padding:9px 16px;border-radius:6px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.btn{text-decoration:none}
+button:disabled{opacity:.55;cursor:default}
+.main{background:var(--you);color:#10272c;border-color:var(--you)}
+:focus-visible,.file:focus-within{outline:3px solid var(--you);outline-offset:2px;box-shadow:0 0 0 2px #10272c}
+input{font:500 16px Barlow,system-ui,sans-serif;width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.file input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+label{font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.split{justify-content:space-between}.soft{color:var(--soft)}[hidden]{display:none!important}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}.seg button{padding:9px 13px;border-color:transparent}.seg [aria-pressed=true]{border-color:currentColor}
+
+#top{background:var(--track);color:#fff}
+#top h1{font-size:32px}
+#hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px 48px;align-items:end;margin-top:14px}
+#hero .big{font-size:92px}#hero .big small{font:500 22px Barlow,system-ui,sans-serif}
+#log{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--deep);padding:18px;border-radius:8px}
+#log .wide{grid-column:1/-1}#log #w{font-size:24px;font-weight:600;min-height:52px}#log #d{min-height:52px}
+#msg{margin-top:16px;padding:12px 14px;background:var(--deep);border-radius:6px}#msg p{white-space:pre-line}#msg .row{margin-top:10px}
+#lane:not([hidden])+#stats{margin-top:0}
+#lane{border-top:4px solid #fff;margin-top:28px;padding:14px 0 0}
+#lane .big{font-size:36px}#lane .big small{font:500 17px Barlow,system-ui,sans-serif}
+.run{position:relative;height:26px;margin:30px 0 32px;background:var(--deep);border-right:8px double #fff}
+.fill{height:100%;background:var(--you);transition:width .5s}
+.pin{position:absolute;font-size:14px;font-weight:600;white-space:nowrap}.pin.a{bottom:100%;color:var(--you)}.pin.b{top:100%}
+#stats{margin-top:28px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;border-top:4px solid #fff;padding-top:14px}
+.fig{font-size:32px}
+#chart{position:relative;margin-top:14px;height:340px}#svg{display:block;width:100%;height:100%;touch-action:pan-y}
+#svg text{font:500 14px Barlow,system-ui,sans-serif;fill:var(--soft);font-variant-numeric:tabular-nums}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--deep);color:#fff;border-radius:6px;padding:8px 11px;font-size:14px;line-height:1.4;width:max-content;max-width:210px}#tip b{font-size:18px}
+#none{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:16px;color:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px;font-size:15px;color:var(--soft)}.key span{display:inline-flex;align-items:center;gap:7px}
+.key i{width:9px;height:9px;border-radius:50%;background:var(--dot)}.key i.l{width:20px;height:3px;border-radius:2px;background:var(--new)}.key i.g{width:20px;height:0;border-radius:0;background:none;border-top:2px dashed var(--soft)}
+#goals{background:var(--deep);color:#fff}
+#gf{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-top:16px}#gf label{width:150px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;font-size:14px;color:var(--soft);padding:4px 0}td{padding:6px 0;border-top:1px solid var(--line)}
+td:nth-child(2){font-weight:600}th:nth-child(n+2),td:nth-child(n+2){text-align:right;padding-left:10px}
+.yr td,.mon td{padding:0}.yr td{border-top:3px solid var(--new)}
+#rows .yr button,#rows .mon button{width:100%;margin:0;padding:9px 0;gap:10px;justify-content:flex-start;color:var(--ink);border-width:0;text-align:left}
+#rows .mon button{padding-left:4px}.yr b{font:700 26px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+#rows button span{margin-left:auto;font-weight:500;color:var(--soft);text-align:right}
+#rows i{flex:none;width:9px;height:9px;margin:0 4px;border:solid var(--new);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg)}#rows [aria-expanded=true] i{transform:translateY(-2px) rotate(45deg)}
+#rows tr:not(.yr,.mon) td:first-child{padding-left:31px}
+.note{display:block;color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+td button{border-color:transparent;padding:9px 10px;margin-right:-10px;color:var(--new)}
+@media(max-width:760px){#hero{grid-template-columns:minmax(0,1fr);gap:18px}#hero .big{font-size:76px}#stats{grid-template-columns:1fr 1fr}#chart{height:280px}}
+@media(max-width:380px){#log{padding:12px}.seg button{padding:9px 10px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script src="../shared/supabase.js"></script><script src="../shared/config.js"></script><script src="../shared/app.js" data-app="weight"></script>
+</head><body>
+<header class="band" id="top">
+ <div class="row split"><h1>Weight Tracker</h1><a class="btn" href="../">Home</a></div>
+ <div id="hero">
+  <div><p class="big" id="now" hidden></p><p id="asof">Loading your weigh-ins</p></div>
+  <form id="log" novalidate>
+   <label>Weight (<span class="u">lb</span>)<input type="text" inputmode="decimal" id="w" autocomplete="off"></label>
+   <label>Date<input type="date" id="d"></label>
+   <label class="wide">Note, if you want one<input type="text" id="n" maxlength="200" autocomplete="off"></label>
+   <div class="row wide"><button class="main" id="save" disabled>Save weigh-in</button><button type="button" id="del" hidden>Delete</button><button type="button" id="back" hidden>Back to today</button></div>
+  </form>
+ </div>
+ <div id="msg" role="status" hidden></div>
+ <div id="lane" hidden></div>
+ <div id="stats" hidden></div>
+</header>
+<main>
+<section class="band" id="trend">
+ <div class="row split"><h2>Your trend</h2><div class="seg" id="range" role="group" aria-label="Chart range"></div></div>
+ <div id="chart"><svg id="svg" tabindex="0" role="img" aria-label="Weight chart. Use the left and right arrow keys to read each weigh-in."></svg><div id="tip" hidden></div><p id="none">Your chart starts with your first weigh-in.</p></div>
+ <div class="key" id="key"></div>
+</section>
+<section class="band" id="goals"><h2>Your goal</h2>
+ <div id="gf">
+  <label>Goal (<span class="u">lb</span>)<input class="auto" type="text" inputmode="decimal" id="g-goal" autocomplete="off" disabled></label>
+  <label>Starting weight (<span class="u">lb</span>)<input class="auto" type="text" inputmode="decimal" id="g-start" autocomplete="off" disabled></label>
+  <div class="seg" id="unit" role="group" aria-label="Units"><button data-u="lb">Pounds</button><button data-u="kg">Kilograms</button></div>
+ </div>
+ <p style="margin-top:12px;max-width:62ch">Progress runs from your starting weight to your goal. Leave the start blank to use your first weigh-in.</p>
+</section>
+<section class="band" id="hist">
+ <div class="row split"><h2>History</h2><div class="row"><button id="all" hidden>Open all</button><label class="file">Import CSV<input type="file" id="csv" accept=".csv,.txt,.tsv,text/csv,text/plain"></label><button id="exp" disabled>Export CSV</button></div></div>
+ <p class="soft" id="count" style="margin-top:6px"></p>
+ <table id="tab" hidden><thead><tr><th>Date</th><th>Weight</th><th>Trend</th><th><span class="soft">&nbsp;</span></th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),KG=.45359237,RANGES=[['1M',30],['3M',91],['6M',182],['1Y',365],['All',0]],
+ pad=n=>String(n).padStart(2,'0'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
+ r2=n=>Math.round(n*100)/100,
+ today=()=>{const t=new Date();return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())},
+ dn=s=>Date.UTC(+s.slice(0,4),s.slice(5,7)-1,+s.slice(8,10))/864e5,
+ iso=n=>new Date(n*864e5).toISOString().slice(0,10),
+ fd=(s,o)=>new Date(dn(s)*864e5).toLocaleDateString('en-US',{timeZone:'UTC',...o}),
+ LONG={month:'short',day:'numeric',year:'numeric'};
+// months: {'2026-12':{'28':{lb,note}}}. Weights are always stored in pounds.
+let db=null,loaded=false,fresh=false,months={},prof={},list=[],range='3M',dirty=false,ownDate=false,filled='',confirmed='',busy=false;
+try{range=localStorage.getItem('weight-range')||range}catch{}
+if(!RANGES.some(r=>r[0]===range))range='3M';
+
+const unit=()=>prof.unit==='kg'?'kg':'lb',
+ val=lb=>unit()==='kg'?lb*KG:lb,
+ f=lb=>val(lb).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1}),
+ toLb=(v,u=unit())=>r2(u==='kg'?v/KG:v),
+ num=s=>{const t=String(s).trim().replace(/^(\d+),(\d{1,2})$/,'$1.$2');return /^\d+(\.\d+)?$/.test(t)?+t:NaN},
+ ok=lb=>lb>=20&&lb<=1500,
+ entry=s=>months[s.slice(0,7)]?.[s.slice(8)]||null;
+
+function say(text,btns=[]){
+ const b=$('msg');b.replaceChildren();b.hidden=!text;if(!text)return;
+ const p=document.createElement('p');p.textContent=text;b.append(p);
+ if(btns.length){const r=document.createElement('div');r.className='row';for(const[t,fn]of btns){const x=document.createElement('button');x.type='button';x.textContent=t;x.onclick=fn;r.append(x)}b.append(r)}
+}
+const show=(text,btns)=>{say(text,btns);$('msg').scrollIntoView({block:'nearest'})};
+
+/* Data */
+function derive(){
+ list=[];
+ for(const m of Object.keys(months).sort())for(const d of Object.keys(months[m]).sort()){
+  const e=months[m][d];if(e)list.push({s:m+'-'+d,x:dn(m+'-'+d),lb:e.lb,note:e.note||''})}
+ // Trend: a line fitted to the readings up to each day, newest counting most, so it smooths swings without lagging.
+ list.forEach((e,i)=>{let w=0,x=0,y=0,a=0,b=0;const near=[];
+  for(let j=i;j>=0&&e.x-list[j].x<60;j--){const k=Math.exp((list[j].x-e.x)/7);near.push([list[j],k]);w+=k;x+=k*list[j].x;y+=k*list[j].lb}
+  x/=w;y/=w;for(const[q,k]of near){a+=k*(q.x-x)*(q.lb-y);b+=k*(q.x-x)**2}
+  e.t=y+a/(b+20)*(e.x-x)})
+}
+function trendAt(x){
+ if(!list.length||x<list[0].x)return null;
+ let i=list.length-1;while(list[i].x>x)i--;
+ const a=list[i],b=list[i+1];return b?a.t+(b.t-a.t)*(x-a.x)/(b.x-a.x):a.t}
+function change(days){
+ const now=dn(today()),last=list.at(-1);
+ if(!last||last.x<=now-days)return{none:'No weigh-ins'};
+ const a=trendAt(now-days);return a===null?{none:'Not enough yet'}:{v:last.t-a}}
+const signed=v=>{const n=Math.round(val(v)*10)/10;return n?(n>0?'+':'\u2212')+Math.abs(n).toFixed(1):'0.0'};
+
+let chain=Promise.resolve();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// Merge into a document so that one day never overwrites the rest of its month.
+const merge=(path,patch)=>chain=chain.catch(()=>{}).then(async()=>{
+ for(let i=0;;i++)try{
+  const ref=db.doc(path),s=await ref.get();
+  return await(s.exists?ref.update(patch):ref.set(patch));
+ }catch(e){if(i>4||!/resource_exhausted|unavailable/.test(e?.code))throw e;await sleep(1000*(i+1)+Math.random()*500)}});
+const fail=()=>show("That didn't save. Check your connection and try again.");
+const putDay=(s,e)=>merge('months/'+s.slice(0,7),{days:{[s.slice(8)]:e}});
+
+/* Render */
+function render(){
+ derive();
+ const u=unit(),last=list.at(-1),first=list[0];
+ document.querySelectorAll('.u').forEach(e=>e.textContent=u);
+ $('now').hidden=!last;if(last)$('now').innerHTML=`${f(last.lb)} <small>${u}</small>`;
+ $('asof').textContent=!loaded?'Loading your weigh-ins':last?`${last.s===today()?'Today':fd(last.s,LONG)}, trend ${f(last.t)} ${u}`:'Log your first weigh-in, or import your history below.';
+ const start=prof.start_lb||first?.lb,goal=prof.goal_lb;
+ lane(start,goal,last,u);
+ $('stats').hidden=!last;
+ if(last)$('stats').innerHTML=[['Past 7 days',change(7)],['Past 30 days',change(30)],['Past 90 days',change(90)],['Since the start',{v:last.t-start}]]
+  .map(([l,c])=>`<div><p>${l}</p><p class="fig">${c.none?`<span style="font:500 17px/1.9 Barlow,system-ui,sans-serif">${c.none}</span>`:signed(c.v)+' '+u}</p></div>`).join('');
+ for(const[k,v]of[['goal',goal],['start',prof.start_lb]]){const e=$('g-'+k);e.disabled=!fresh;e.placeholder=k==='start'&&first?f(first.lb):'';if(document.activeElement!==e)e.value=v?f(v).replace(/,/g,''):''}
+ document.querySelectorAll('#unit button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.u===u);b.disabled=!fresh});
+ $('range').innerHTML=RANGES.map(([n])=>`<button data-r="${n}" aria-pressed="${n===range}">${n}</button>`).join('');
+ history();syncForm();draw();
+}
+function lane(start,goal,last,u){
+ const el=$('lane');el.hidden=!(goal&&last);if(el.hidden)return;
+ const span=goal-start,p=span?Math.max(0,Math.min(1,(last.t-start)/span)):1,left=Math.abs(goal-last.t),
+  won=span<0?last.t<=goal:span>0?last.t>=goal:left<1,now=dn(today()),
+  a=trendAt(now-28),n=a===null?Math.max(0,now-list[0].x):28,rate=n>=14&&last.x>now-14?(last.t-(a??list[0].t))/n:null;
+ let pace='';
+ if(!won&&rate!==null){const days=(goal-last.t)/rate;pace=Math.abs(rate)*7>=.05&&days>0&&days<1825?`At your recent pace, around ${fd(iso(now+Math.round(days)),days>300?{month:'long',year:'numeric'}:{month:'long',day:'numeric'})}`:'Your recent trend isn\u2019t heading toward this goal'}
+ else if(!won)pace='Your pace shows after two weeks of weigh-ins';
+ const q=p*100;
+ el.innerHTML=`<div class="row split"><p class="big">${won?'Goal reached':f(left)+` <small>${u} to go</small>`}</p><p>${pace}</p></div>
+ <div class="run"><div class="fill" style="width:${q}%"></div><span class="pin a" style="${q>60?`right:${100-q}%`:`left:${q}%`}">Trend ${f(last.t)}</span><span class="pin b" style="left:0">Start ${f(start)}</span><span class="pin b" style="right:0">Goal ${f(goal)}</span></div>`;
+}
+// The newest year and month start open; anything the person opens or closes is remembered in this browser.
+let folds={};try{folds=JSON.parse(localStorage.getItem('weight-folds'))||{}}catch{}
+const isOpen=k=>folds[k]??(list.at(-1)?.s.startsWith(k)||false),
+ keys=()=>[...new Set(list.flatMap(e=>[e.s.slice(0,4),e.s.slice(0,7)]))],
+ fold=()=>{try{localStorage.setItem('weight-folds',JSON.stringify(folds))}catch{}history()};
+function history(){
+ $('tab').hidden=!list.length;$('exp').disabled=!list.length;
+ $('count').textContent=!loaded?'':list.length?`${list.length.toLocaleString('en-US')} ${list.length===1?'day':'days'} logged since ${fd(list[0].s,LONG)}`:'Bring your history over: export a CSV from your old app, then import it here.';
+ const u=unit(),groups={},
+  avg=a=>`${f(a.reduce((t,e)=>t+e.lb,0)/a.length)} ${u}`,
+  days=a=>`${a.length} ${a.length===1?'day':'days'}`,
+  head=(k,name,a,c)=>`<tr class="${c}"><td colspan="4"><button data-k="${k}" aria-expanded="${isOpen(k)}"><i></i><b>${name}</b><span>${days(a)}, average ${avg(a)}</span></button></td></tr>`;
+ for(let i=list.length-1;i>=0;i--){const e=list[i];((groups[' '+e.s.slice(0,4)]??={})[e.s.slice(0,7)]??=[]).push(e)}
+ $('rows').innerHTML=Object.entries(groups).map(([y,ms])=>{y=y.trim();
+  return head(y,y,Object.values(ms).flat(),'yr')+(isOpen(y)?Object.entries(ms).map(([k,a])=>head(k,fd(k+'-01',{month:'long'}),a,'mon')+(isOpen(k)?a.map(e=>
+   `<tr><td>${fd(e.s,{weekday:'short',month:'short',day:'numeric'})}${e.note?`<span class="note">${esc(e.note)}</span>`:''}</td><td>${f(e.lb)}</td><td>${f(e.t)}</td><td><button data-e="${e.s}" aria-label="Edit ${fd(e.s,LONG)}">Edit</button></td></tr>`).join(''):'')).join(''):'')}).join('');
+ $('all').hidden=!list.length;$('all').textContent=keys().every(isOpen)?'Close all':'Open all';
+}
+
+/* Log form. Picking a day that is already logged loads it for editing. */
+function syncForm(force){
+ if(!ownDate&&!dirty&&$('d').value!==today())$('d').value=today();
+ $('d').max=today();
+ const s=$('d').value,e=s&&entry(s);
+ if(force||!dirty){
+  const sig=e?s+e.lb+e.note+unit():'';
+  if(e&&(force||filled!==sig)){$('w').value=f(e.lb).replace(/,/g,'');$('n').value=e.note||''}
+  else if(!e&&filled){$('w').value='';$('n').value=''}
+  filled=sig}
+ $('save').disabled=!fresh||busy;$('save').textContent=e?'Update weigh-in':'Save weigh-in';
+ $('del').hidden=!e;$('back').hidden=!s||s===today();
+}
+$('w').addEventListener('input',()=>{dirty=true;confirmed=''});$('n').addEventListener('input',()=>dirty=true);
+$('d').addEventListener('change',()=>{ownDate=$('d').value!==today();const typed=dirty&&!filled;if(typed&&!entry($('d').value))syncForm();else{dirty=false;syncForm(true)}});
+const clean=()=>{dirty=false;ownDate=false;confirmed='';$('w').value='';$('n').value='';filled='';$('d').value=today();syncForm(true)};
+$('back').onclick=clean;
+$('log').addEventListener('submit',async ev=>{
+ ev.preventDefault();if(!fresh||busy)return;
+ const s=$('d').value,v=num($('w').value),lb=toLb(v),old=entry(s),note=$('n').value.trim();
+ if(!s||s>today()){show('Pick today or an earlier date.');return}
+ if(!ok(lb)){show('Enter your weight as a number, like '+(unit()==='kg'?'80.5':'178.4')+'.');$('w').focus();return}
+ const near=list.filter(e=>e.s!==s).reduce((a,e)=>!a||Math.abs(e.x-dn(s))<Math.abs(a.x-dn(s))?e:a,null),key=s+lb;
+ if(near&&Math.abs(near.x-dn(s))<30&&Math.abs(lb-near.lb)/near.lb>.08&&confirmed!==key){
+  show(`${f(lb)} ${unit()} is ${f(Math.abs(lb-near.lb))} ${unit()} away from ${fd(near.s,LONG)}. Is that right?`,[['Yes, save it',()=>{confirmed=key;say('');$('log').requestSubmit()}],['Fix it',()=>{say('');$('w').focus()}]]);return}
+ await write(s,{lb,note},old,`Saved ${f(lb)} ${unit()} for ${s===today()?'today':fd(s,LONG)}.`)});
+$('del').onclick=()=>{const s=$('d').value,old=entry(s);if(old&&fresh&&!busy)write(s,null,old,`Deleted ${fd(s,LONG)}.`)};
+async function write(s,e,old,text){
+ busy=true;syncForm();
+ try{await putDay(s,e);busy=false;clean();
+  show(text,[['Undo',async()=>{try{await putDay(s,old?{lb:old.lb,note:old.note||''}:null);show('Undone.')}catch{fail()}}]])}
+ catch{busy=false;syncForm();fail()}}
+$('rows').addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(t){const k=t.dataset.k;folds[k]=!isOpen(k);fold();$('rows').querySelector(`[data-k="${k}"]`)?.focus({preventScroll:true});return}
+ const b=e.target.closest('[data-e]');if(!b)return;$('d').value=b.dataset.e;ownDate=true;dirty=false;syncForm(true);$('log').scrollIntoView({block:'center'});$('w').focus({preventScroll:true})});
+$('all').onclick=()=>{const v=!keys().every(isOpen);folds=Object.fromEntries(keys().map(k=>[k,v]));fold()};
+const roll=()=>{if(!document.hidden&&loaded)render()};document.addEventListener('visibilitychange',roll);
+
+/* Goal and units */
+const setProf=p=>merge('settings/profile',p).catch(fail);
+$('gf').addEventListener('change',e=>{
+ const k=e.target.id.slice(2);if(!fresh)return;
+ if(!e.target.value.trim()){setProf({[k+'_lb']:null});return}
+ const lb=toLb(num(e.target.value));if(!ok(lb)){show('Enter that weight as a number.');render();return}
+ setProf({[k+'_lb']:lb})});
+$('unit').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.u!==unit()){if(dirty){dirty=false;$('w').value='';filled=''}setProf({unit:b.dataset.u})}};
+
+/* Chart */
+let pts=[],sel=-1,geo=null;
+$('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;range=b.dataset.r;try{localStorage.setItem('weight-range',range)}catch{}
+ for(const x of $('range').children)x.setAttribute('aria-pressed',x===b);draw()};
+function step(span,n){const raw=span/n,p=10**Math.floor(Math.log10(raw));return[1,2,5,10].map(k=>k*p).find(k=>k>=raw)}
+function xticks(a,b,max){
+ const out=[],days=b-a;
+ if(days<=70){const s=Math.max(1,Math.ceil(days/max));for(let x=b;x>=a;x-=s)out.push([x,fd(iso(x),{month:'short',day:'numeric'})]);return out}
+ const D=new Date(a*864e5);let y=D.getUTCFullYear(),m=D.getUTCMonth()+1;const n=days/30.4,s=[1,2,3,6,12,24,60].find(k=>n/k<=max)||120;
+ for(;;m++){const x=Date.UTC(y,m,1)/864e5;if(x>b)break;const t=y*12+m;if(t%s===0){const i=iso(x);out.push([x,s>=12?i.slice(0,4):fd(i,i.slice(5,7)==='01'?{month:'short',year:'numeric'}:{month:'short'})])}}
+ return out}
+function draw(){
+ const svg=$('svg'),W=svg.clientWidth,H=svg.clientHeight,now=dn(today()),n=RANGES.find(r=>r[0]===range)[1];
+ pts=n?list.filter(e=>e.x>now-n):list;sel=-1;$('tip').hidden=true;
+ $('none').hidden=!!pts.length;$('none').textContent=!loaded?'':list.length?'No weigh-ins in this range.':'Your chart starts with your first weigh-in.';
+ const goal=prof.goal_lb;let gin=false;
+ if(!pts.length||!W){svg.innerHTML='';$('key').innerHTML='';return}
+ const all=pts.flatMap(e=>[val(e.lb),val(e.t)]);let lo=Math.min(...all),hi=Math.max(...all);
+ const sp=Math.max(hi-lo,3);
+ if(goal){const g=val(goal);gin=g>lo-sp*1.2&&g<hi+sp*1.2;if(gin){lo=Math.min(lo,g);hi=Math.max(hi,g)}}
+ if(hi-lo<3){const c=(hi+lo)/2;lo=c-1.5;hi=c+1.5}
+ const m=(hi-lo)*.06;lo-=m;hi+=m;
+ let a=n?Math.max(now-n,Math.min(pts[0].x-1,now-13)):pts[0].x,b=now;if(!n&&b-a<14)a=b-14;
+ const L=46,R=14,T=14,B=30,X=x=>L+(x-a)/(b-a)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B),st=step(hi-lo,5),dec=st<1?1:0;
+ let h='';
+ for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)h+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${v.toFixed(dec)}</text>`;
+ for(const[x,t]of xticks(a,b,Math.max(2,Math.floor(W/95)))){const px=X(x),an=px>W-34?'end':px<L+20?'start':'middle';h+=`<text x="${an==='end'?W-2:px}" y="${H-7}" text-anchor="${an}">${t}</text>`}
+ if(goal&&gin)h+=`<path d="M${L} ${Y(val(goal))}H${W-R}" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+ const r=pts.length>400?1.6:pts.length>120?2.4:3.5;
+ h+=pts.map(e=>`<circle cx="${X(e.x).toFixed(1)}" cy="${Y(val(e.lb)).toFixed(1)}" r="${r}" fill="var(--dot)"/>`).join('');
+ h+=`<path d="M${pts.map(e=>X(e.x).toFixed(1)+' '+Y(val(e.t)).toFixed(1)).join('L')}" fill="none" stroke="var(--new)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+ const z=pts.at(-1);h+=`<circle cx="${X(z.x)}" cy="${Y(val(z.t))}" r="5" fill="var(--new)" stroke="var(--bg)" stroke-width="2"/><g id="cur"></g>`;
+ svg.innerHTML=h;geo={X,Y,T,H,B,W};
+ $('key').innerHTML=`<span><i></i>Weigh-ins</span><span><i class="l"></i>Trend, which smooths out daily swings</span>${goal?gin?`<span><i class="g"></i>Goal ${f(goal)}</span>`:`<span>Goal ${f(goal)} is off this chart</span>`:''}`;
+}
+function pick(i){
+ if(!pts.length)return;sel=Math.max(0,Math.min(pts.length-1,i));const e=pts[sel],{X,Y,T,H,B,W}=geo,x=X(e.x),t=$('tip');
+ $('cur').innerHTML=`<path d="M${x} ${T}V${H-B}" stroke="var(--soft)"/><circle cx="${x}" cy="${Y(val(e.lb))}" r="5" fill="var(--dot)" stroke="var(--bg)" stroke-width="2"/>`;
+ t.innerHTML=`<b>${f(e.lb)} ${unit()}</b><br>Trend ${f(e.t)}<br>${fd(e.s,LONG)}${e.note?'<br>'+esc(e.note):''}`;t.hidden=false;
+ const w=t.offsetWidth;t.style.left=(x+14+w>W?Math.max(0,x-w-14):x+14)+'px'}
+const unpick=()=>{sel=-1;$('tip').hidden=true;$('cur')?.replaceChildren()};
+const over=e=>{if(!pts.length)return;const px=e.clientX-$('svg').getBoundingClientRect().left;let b=0;pts.forEach((p,i)=>{if(Math.abs(geo.X(p.x)-px)<Math.abs(geo.X(pts[b].x)-px))b=i});pick(b)};
+$('svg').addEventListener('pointermove',over);$('svg').addEventListener('pointerdown',over);$('svg').addEventListener('pointerleave',unpick);$('svg').addEventListener('blur',unpick);
+$('svg').addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();pick(sel<0?pts.length-1:sel+k)}else if(e.key==='Escape')unpick()});
+const ro=new ResizeObserver(()=>draw());ro.observe($('chart'));
+
+/* Import */
+function cells(t,sep){
+ const rows=[];let r=[],c='',q=false;
+ for(let i=0;i<t.length;i++){const x=t[i];
+  if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+  else if(x==='"'&&!c.trim()){q=true;c=''}else if(x===sep){r.push(c.trim());c=''}
+  else if(x==='\n'){r.push(c.trim());rows.push(r);r=[];c=''}else if(x!=='\r')c+=x}
+ if(c||r.length){r.push(c.trim());rows.push(r)}return rows.filter(r=>r.some(Boolean))}
+const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+const valid=(y,m,d)=>{const t=new Date(Date.UTC(y,m-1,d));return y>1950&&t.getUTCMonth()===m-1&&t.getUTCDate()===d?`${y}-${pad(m)}-${pad(d)}`:null};
+function readDate(s,dmy){
+ let m;if(m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?!\d)/))return valid(+m[1],+m[2],+m[3]);
+ if(m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})(?!\d)/)){const y=+m[3]<100?2000+ +m[3]:+m[3];return dmy?valid(y,+m[2],+m[1]):valid(y,+m[1],+m[2])}
+ if(m=s.match(/([A-Za-z]{3})[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})/)){const k=MON.indexOf(m[1].toLowerCase());if(k>=0)return valid(+m[3],k+1,+m[2])}
+ if(m=s.match(/(\d{1,2})[ -]([A-Za-z]{3})[a-z]*\.?,?[ -](\d{4})/)){const k=MON.indexOf(m[2].toLowerCase());if(k>=0)return valid(+m[3],k+1,+m[1])}
+ return null}
+function parse(text){
+ text=text.replace(/^\uFEFF/,'');
+ const lines=text.split('\n').filter(l=>l.trim()),sample=lines.slice(0,30).join('\n'),
+  sep=['\t',';',','].map(s=>[s,sample.split(s).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ const rows=cells(text,sep),isD=s=>!!(readDate(s||'',false)||readDate(s||'',true)),
+  wt=s=>{const t=(s||'').replace(/\s*(lbs?|pounds?|kgs?|kilograms?)\.?$/i,'');return num(t)};
+ const first=rows.findIndex(r=>r.some(isD)&&r.some(c=>wt(c)>0));if(first<0)return null;
+ const head=(first?rows[first-1]:[]).map(h=>h.replace(/^#/,'').toLowerCase()),body=rows.slice(first);
+ let D=body[0].findIndex(isD),
+  W=head.findIndex(h=>/weight|\bmass\b|^(kgs?|lbs?)$/.test(h)&&!/goal|target|trend|average|avg|change|fat|lean|muscle|bone|water|index|unit/.test(h));
+ if(W<0){if(head.some(h=>/[a-z]/.test(h))&&body[0].length>3)return null;W=body[0].findIndex((c,i)=>i!==D&&wt(c)>0)}
+ if(W<0)return null;
+ const N=head.findIndex(h=>/note|comment/.test(h)),U=head.findIndex(h=>/unit/.test(h)),
+  hint=[head[W],U>=0?body[0][U]:'',body[0][W],rows.slice(0,first).filter(r=>/unit/i.test(r[0])).join(' ')].join(' ').toLowerCase(),
+  u=/\b(kgs?|kilograms?)\b/.test(hint)?'kg':/\b(lbs?|pounds?)\b/.test(hint)?'lb':'';
+ let a=0,b=0;for(const r of body){const m=(r[D]||'').match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.]/);if(m){a=Math.max(a,+m[1]);b=Math.max(b,+m[2])}}
+ const dmy=a>12&&b<=12,vague=a>0&&a<=12&&b<=12,days={};let skipped=0;
+ for(const r of body){const s=readDate(r[D]||'',dmy),v=wt(r[W]);if(!s||!(v>0)||s>today()){skipped++;continue}
+  const o=days[s]??={v:[],note:''};o.v.push(v);if(N>=0&&r[N])o.note=r[N].slice(0,200)}
+ return{days,u,vague,skipped}}
+function preview(p,u){
+ const out={},K=Object.keys(p.days).sort();let bad=p.skipped,multi=0;
+ for(const s of K){const v=p.days[s].v,lb=toLb(v.reduce((a,x)=>a+x,0)/v.length,u);if(!ok(lb)){bad++;continue}if(v.length>1)multi++;out[s]={lb,note:p.days[s].note}}
+ const k=Object.keys(out);if(!k.length){show('No weigh-ins found in that file.');return}
+ const lbs=k.map(s=>out[s].lb),clash=k.filter(s=>{const e=entry(s);return e&&Math.abs(e.lb-out[s].lb)>.05}),add=k.filter(s=>!entry(s)),
+  sh=lb=>(u==='kg'?lb*KG:lb).toFixed(1),
+  text=[`${k.length.toLocaleString('en-US')} ${k.length===1?'day':'days'} found, ${fd(k[0],LONG)} to ${fd(k.at(-1),LONG)}, from ${sh(Math.min(...lbs))} to ${sh(Math.max(...lbs))} ${u}.`,
+   p.u?'':`The file doesn't name its units, so this reads it as ${u==='kg'?'kilograms':'pounds'}.`,
+   p.vague?'Dates are read as month, then day.':'',
+   multi?`${multi} ${multi===1?'day has':'days have'} more than one weigh-in and will use the average.`:'',
+   clash.length?`${clash.length} ${clash.length===1?'day is':'days are'} already logged here with a different weight.`:'',
+   bad?`${bad} ${bad===1?'row':'rows'} without a usable date and weight will be skipped.`:''].filter(Boolean).join('\n');
+ if(!add.length&&!clash.length){show(text+'\nEverything in it is already here.');return}
+ const pickd=ks=>Object.fromEntries(ks.map(s=>[s,out[s]])),b=[];
+ if(add.length)b.push([`Import ${add.length.toLocaleString('en-US')} new ${add.length===1?'day':'days'}`,()=>bulk(pickd(add),true)]);
+ if(clash.length)b.push([add.length?'Import and replace':'Replace those days',()=>bulk(pickd([...add,...clash]),true)]);
+ if(!p.u)b.push([`Read as ${u==='kg'?'pounds':'kilograms'}`,()=>preview(p,u==='kg'?'lb':'kg')]);
+ b.push(['Cancel',()=>say('')]);show(text,b)}
+async function bulk(set,undoable){
+ if(busy||!fresh)return;busy=true;syncForm();
+ const by={},old={};for(const s in set){const e=entry(s);old[s]=e?{lb:e.lb,note:e.note||''}:null;(by[s.slice(0,7)]??={})[s.slice(8)]=set[s]}
+ const ms=Object.keys(by).sort();let i=0;
+ try{for(const m of ms){say(`Saving month ${++i} of ${ms.length}. Keep this page open.`);await merge('months/'+m,{days:by[m]})}
+  busy=false;syncForm();const n=Object.keys(set).length;
+  show(undoable?`Imported ${n.toLocaleString('en-US')} ${n===1?'day':'days'}.`:'Import undone.',undoable?[['Undo',()=>bulk(old,false)],['Close',()=>say('')]]:[])}
+ catch{busy=false;syncForm();show(`Stopped after ${i-1} of ${ms.length} months. Check your connection, then ${undoable?'import the same file again to finish':'try again'}.`,undoable?[]:[['Try again',()=>bulk(set,false)]])}}
+$('csv').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ if(!fresh){show('Your weigh-ins are still loading. Try the import again in a moment.');return}
+ let p;try{p=parse(await file.text())}catch{p=null}
+ if(!p){show("Couldn't find dates and weights in that file. It needs to be a CSV with a date column and a weight column.");return}
+ preview(p,p.u||unit())};
+
+/* Export */
+$('exp').onclick=async()=>{
+ const q=s=>/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s,
+  data='date,weight_lb,note\n'+list.map(e=>`${e.s},${e.lb},${q(e.note)}`).join('\n')+'\n';
+ if(dl)try{await dl.save({filename:`weight-${today()}.csv`,data});return}catch(e){if(e?.code==='declined'||e?.code==='rate_limited')return}
+ try{await navigator.clipboard.writeText(data);show('Copied your history as CSV. Paste it into a spreadsheet or a text file.')}catch{show("Couldn't export from here. Open this page in a browser and try again.")}};
+
+/* Start */
+let dl=null;
+$('d').value=today();render();
+const slow=setTimeout(()=>{if(!fresh)say("Your weigh-ins haven't loaded. Check your connection, then reopen this page.")},10000);
+(async()=>{
+ window.claude?.use?.('downloads').then(d=>dl=d,()=>{});
+ db=await window.claude?.use?.('db')||null;if(!db)return;
+ let a=false,b=false;
+ const go=()=>{const was=fresh;fresh=a&&b;if(fresh&&!was){clearTimeout(slow);if($('msg').textContent.startsWith("Your weigh-ins haven't"))say('')}if(loaded)render()},
+  bad=()=>{fresh=false;say("Couldn't reach your saved weigh-ins. Reopen this page to try again.");render()};
+ db.collection('settings').onSnapshot(s=>{for(const d of s.docs)if(d.id==='profile')prof=d.data();if(!s.metadata?.fromCache)b=true;go()},bad);
+ db.collection('months').onSnapshot(s=>{
+  if(s.metadata?.fromCache&&!s.docs.length)return;
+  const n={};for(const d of s.docs){if(!/^\d{4}-\d\d$/.test(d.id))continue;const o={};for(const[k,v]of Object.entries(d.data().days||{}))if(/^\d\d$/.test(k)&&v&&+v.lb>0)o[k]={lb:+v.lb,note:String(v.note||'')};if(Object.keys(o).length)n[d.id]=o}
+  months=n;loaded=true;if(!s.metadata?.fromCache)a=true;go()},bad);
+})();
+}
+</script>
+</body></html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>My All In One App</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12505c">
+<link rel="icon" href="./shared/icon-192.png"><link rel="apple-touch-icon" href="./shared/icon-180.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Colours and type shared with 2027 Peloton Goals */
+:root{color-scheme:light dark;--sky:light-dark(#12505c,#0c1719);--deep:light-dark(#0b3a44,#12424c);--wall:light-dark(#fff,#10262b);--ink:light-dark(#10272c,#e8f3f3);--soft:light-dark(#52696e,#9db5b8);--lit:light-dark(#8fe3d6,#2c7f7c);--dim:light-dark(#d8e3e4,#1b353b);--obj:light-dark(#0b3a44,#061417);--hi:light-dark(#fff,#d5f4ef);--you:#8fe3d6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--sky);color:#fff;font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:44px;text-align:center;padding:28px 16px 18px}
+h2{font-size:30px;text-align:center}
+main{width:100%;max-width:960px;margin:0 auto;padding:0 16px}
+.roof{display:block;width:100%;height:auto}
+.house{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px;background:var(--deep);width:92%;margin:auto}
+section{background:var(--wall);color:var(--ink);display:flex;flex-direction:column}
+section>svg{display:block;width:100%;height:auto;background:var(--lit)}
+.info{padding:14px 16px 18px;display:grid;gap:10px;align-content:start}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+/* Two buttons: first at the left edge, second at the right edge */
+@media(min-width:711px){.pair{justify-content:space-between}}
+a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:6px;background:var(--you);color:#10272c;font-weight:600;line-height:1.2;text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.ground{flex:1 0 auto;background:var(--deep);text-align:center;padding:10px}.ground button{font:500 15px Barlow,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:0;background:none;color:#fff;text-decoration:underline;cursor:pointer}
+.o{fill:var(--obj)}.h{fill:var(--hi)}.l{fill:none;stroke:var(--obj);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.t{fill:none;stroke:var(--obj);stroke-width:4;stroke-linecap:round}
+@media(max-width:600px){h1{font-size:36px;padding-top:20px}main{padding:0 8px}.house{width:96%;gap:6px;padding:6px}.info{padding:10px 10px 12px}h2{font-size:25px}a{width:100%;padding:8px 10px}}
+</style><script src="./shared/supabase.js"></script><script src="./shared/config.js"></script><script src="./shared/app.js" data-app="home"></script>
+</head><body>
+<h1>My All In One App</h1>
+<main>
+<svg class="roof" viewBox="0 0 960 130" aria-hidden="true"><path d="M690 20h60v90h-60z" fill="var(--deep)"/><path d="M480 0 960 130H0z" fill="var(--you)"/><path d="M480 0 960 130H480z" fill="#5fc4b6"/><circle cx="480" cy="82" r="26" fill="#0b3a44"/><path d="M480 56v52M454 82h52" stroke="#8fe3d6" stroke-width="5"/></svg>
+<div class="house">
+
+<section id="gym">
+<svg viewBox="0 0 400 200" aria-hidden="true"><path class="o" d="M0 186h400v14H0z"/><g transform="translate(-108)"><circle cx="250" cy="138" r="36" class="h"/><circle cx="250" cy="138" r="36" class="l"/><circle cx="250" cy="138" r="8" class="o"/><path class="l" d="M150 182h130M176 182l-12-96M250 138l-76 6M190 144l62-72M282 182 252 66M252 66h26M146 84h38"/><path class="o" d="M254 22h62v40h-62z"/><path class="h" d="M260 28h50v28h-50z"/><path class="l" d="M190 144l14 20h12"/></g><g transform="translate(20) rotate(8 300 186)"><path class="t" style="stroke-width:5" d="M282 92V44M300 92V30M318 92V48"/><path class="o" d="M286 48c-2-16-14-20-26-14-6 4-4 14 4 14zM304 34c-2-18-16-22-30-15-6 4-4 15 4 15zM315 52l3-20 20 12c5 4 2 10-4 10z"/><path class="l" d="M328 106c24 8 24 40 2 50"/><path class="o" d="M270 84h60v12h-60zM273 100h54l-4 86h-46z"/><path class="h" d="M283 132h34l-2 40h-30z"/><path class="t" d="M284 144h32"/></g></svg>
+<div class="info"><h2>Gym</h2><div class="links pair"><a href="peloton/">Peloton Goals</a><a href="https://customer-cc20.clubcaddie.com/login?clubid=103483">Zintel Creek</a></div></div>
+</section>
+
+<section id="budgeting">
+<svg viewBox="0 0 400 200" aria-hidden="true"><path class="o" d="M0 186h400v14H0zM60 138h280v12H60zM74 150h12v36H74zM314 150h12v36h-12zM186 118h28v20h-28zM128 22h144v100H128z"/><path class="h" d="M136 30h128v84H136z"/><path class="t" d="M136 51h128M136 72h128M136 93h128M179 30v84M222 30v84"/><path d="M181 74h39v17h-39z" fill="#12505c"/><path class="h" d="M296 116h24v22h-24z"/><path class="t" d="M320 121c12 0 12 12 0 12"/><path class="l" d="M88 138V96l26-22"/><path class="o" d="M98 62l30 16-24 18z"/></svg>
+<div class="info"><h2>Budgeting</h2><div class="links pair"><a href="https://docs.google.com/spreadsheets/d/15VjUVOLs3gDhq13Up2NKIVNFT-McLcYsCJzcxuu8hgc/edit">Current Year</a><a href="https://docs.google.com/spreadsheets/d/1hebQrnxZh-x8ToYvPahVd5LHJTnLkA7MXv0hNqtPN7Q/edit">Future Estimated</a></div></div>
+</section>
+
+<section id="health">
+<svg viewBox="0 0 400 200" aria-hidden="true"><path class="o" d="M0 186h400v14H0z"/><circle cx="96" cy="66" r="38" class="h"/><circle cx="96" cy="66" r="38" class="t"/><path class="o" d="M130 164q0-12 12-12h116q12 0 12 12v14q0 8-8 8H138q-8 0-8-8z"/><path class="h" d="M166 152a34 34 0 0 1 68 0z"/><path class="t" d="M200 150l14-20M166 152a34 34 0 0 1 68 0"/><path class="l" d="M300 60h72"/><path class="h" d="M312 60h48v72h-48z"/><path class="t" d="M312 116h48"/></svg>
+<div class="info"><h2>Health</h2><div class="links pair"><a href="weight/">Weight Tracker</a><a href="calories/">Calorie Tracker</a></div></div>
+</section>
+
+<section id="kitchen">
+<svg viewBox="0 0 400 200" aria-hidden="true"><path class="o" d="M0 186h400v14H0zM30 128h340v10H30z"/><path class="h" d="M40 138h320v48H40z"/><path class="t" d="M146 138v48M254 138v48M120 160v8M172 160v8M280 160v8"/><path class="o" d="M150 78h100v40q0 10-10 10h-80q-10 0-10-10zM144 68h112v7H144zM194 58h12v10h-12z"/><path class="l" d="M144 92h-10M256 92h10"/><path class="t" d="M176 46q-8-10 0-20M200 42q-8-10 0-20M224 46q-8-10 0-20M40 40h70M300 40h64"/><path class="t" d="M54 40v32M76 40v26M98 40v32"/><circle cx="54" cy="80" r="9" class="o"/><path class="o" d="M70 64h12v26H70zM90 70h16v16H90zM306 14h12v26h-12zM322 8h14v32h-14zM340 18h12v22h-12z"/></svg>
+<div class="info"><h2>Kitchen</h2><div class="links pair"><a href="recipes/">Recipes</a><a href="https://www.fredmeyer.com/">Grocery List</a></div></div>
+</section>
+
+</div>
+</main>
+<div class="ground"><button type="button" id="out">Sign out</button></div>
+<script>document.getElementById('out').onclick=()=>hosted.signOut()</script>
+</body></html>

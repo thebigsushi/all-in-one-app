@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Shared recipe</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#12505c"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="../shared/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1719);--ink:light-dark(#10272c,#e8f3f3);--line:light-dark(#d8e3e4,#27393d);--band:light-dark(#12505c,#12424c)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-wrap:anywhere}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}h1{font-size:44px}h2{font-size:30px;margin-bottom:12px}
+header{background:var(--band);color:#fff;padding:28px max(16px,calc((100vw - 900px)/2))}header p{margin:8px 0 0}header a{color:#8fe3d6}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:32px;padding:28px max(16px,calc((100vw - 900px)/2))}
+ul{list-style:none;margin:0;padding:0}li{padding:8px 0;border-top:1px solid var(--line)}ul li.sub{font-weight:600}ol{margin:0;padding-left:24px}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}h1{font-size:36px}}[hidden]{display:none!important}
+</style></head><body>
+<header><h1 id="t">Opening the recipe</h1><p id="m"></p></header>
+<main id="b" hidden><section><h2>Ingredients</h2><ul id="i"></ul></section><section><h2>Steps</h2><ol id="s"></ol></section></main>
+<script src="../shared/config.js"></script>
+<script>
+(async()=>{
+ const $=i=>document.getElementById(i),c=APP_CONFIG,token=location.hash.slice(1),li=(to,rows)=>to.replaceChildren(...rows.map(x=>{const e=document.createElement('li');e.textContent=x.replace(/:$/,'');if(/:$/.test(x)&&to.id==='i')e.className='sub';return e}));
+ let r;
+ try{const a=/^[0-9a-f-]{36}$/.test(token)?await fetch(c.url+'/rest/v1/rpc/shared_recipe',{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify({p_token:token})}):null;
+  if(a&&!a.ok)throw Error(a.status);r=a?await a.json():null}catch{$('t').textContent="The recipe didn't load";$('m').textContent='Check your connection, then reopen the link.';return}
+ if(!r){$('t').textContent="This recipe isn't shared any more";return}
+ document.title=$('t').textContent=r.title||'Recipe';
+ const time=n=>n<60?n+' min':Math.floor(n/60)+' hr'+(n%60?' '+n%60+' min':'');
+ $('m').textContent=[r.servings&&'Serves '+r.servings,r.prep_min&&'Prep '+time(r.prep_min),r.cook_min&&'Cook '+time(r.cook_min),r.kcal!=null&&Math.round(r.kcal)+' calories a serving'].filter(Boolean).join(', ');
+ if(/^https:\/\//.test(r.source||'')){const a=document.createElement('a');a.href=r.source;a.rel='noopener';a.textContent='Original recipe at '+new URL(r.source).hostname.replace(/^www\./,'');$('m').append(document.createElement('br'),a)}
+ li($('i'),r.ingredients||[]);li($('s'),r.steps||[]);$('b').hidden=false;
+})();
+</script></body></html>
