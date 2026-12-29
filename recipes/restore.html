@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Restore recipes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#12505c">
+<link rel="icon" href="../shared/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+body{margin:0;min-height:100vh;background:#12505c;color:#fff;font:17px/1.55 Barlow,system-ui,sans-serif}main{max-width:560px;margin:auto;padding:40px 20px;display:grid;gap:18px;justify-items:start}
+h1{font:700 44px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}p{margin:0}
+.btn{font-weight:600;min-height:44px;box-sizing:border-box;padding:9px 18px;border-radius:6px;background:#8fe3d6;color:#10272c;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}.btn:focus-within{outline:3px solid #fff;outline-offset:2px}
+input{position:absolute;opacity:0;width:1px;height:1px}progress{width:100%;height:16px;accent-color:#8fe3d6}[hidden]{display:none!important}
+</style>
+<script src="../shared/supabase.js"></script><script src="../shared/config.js"></script><script src="../shared/app.js" data-app="recipes"></script>
+</head><body><main>
+<h1>Restore recipes</h1>
+<p>Choose a recipe backup file. Its recipes and photos are added to your account. Anything you already have stays as it is.</p>
+<label class="btn" id="pick">Choose backup file<input type="file" id="f" accept=".zip,application/zip"></label>
+<progress id="bar" hidden></progress><p id="s" role="status"></p><a class="btn" id="go" href="./" hidden>Open my recipes</a>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),say=t=>$('s').textContent=t;
+// Reads the file list at the end of an uncompressed zip, then only the parts it needs.
+async function unzip(file){
+ const tail=new DataView(await file.slice(Math.max(0,file.size-65557)).arrayBuffer());let e=tail.byteLength-22;while(e>=0&&tail.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('zip');
+ const n=tail.getUint16(e+10,true),size=tail.getUint32(e+12,true),at=tail.getUint32(e+16,true),d=new DataView(await file.slice(at,at+size).arrayBuffer()),out=new Map();
+ for(let i=0,p=0;i<n;i++){const len=d.getUint32(p+24,true),name=d.getUint16(p+28,true);if(d.getUint16(p+10,true)!==0)throw Error('zip');
+  const key=new TextDecoder().decode(new Uint8Array(d.buffer,p+46,name)),off=d.getUint32(p+42,true);
+  out.set(key,async type=>{const h=new DataView(await file.slice(off,off+30).arrayBuffer()),s=off+30+h.getUint16(26,true)+h.getUint16(28,true);return file.slice(s,s+len,type)});
+  p+=46+name+d.getUint16(p+30,true)+d.getUint16(p+32,true)}
+ return out}
+const again=async f=>{for(let i=0;;i++)try{return await f()}catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,1000*(i+1)))}};
+$('f').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;let zip,recipes;
+ try{zip=await unzip(file);recipes=JSON.parse(await(await zip.get('recipes.json')()).text());if(!recipes.length||recipes.some(r=>!r.id||!r.data?.title))throw Error('recipes')}catch{say("That isn't a recipe backup file. Choose the .zip file without opening or unpacking it.");return}
+ $('pick').hidden=true;const bar=$('bar');bar.hidden=false;addEventListener('beforeunload',stay);
+ try{
+  say('Checking what you already have');const have=new Set(await again(()=>hosted.photoIds())),all=[...zip.keys()].filter(k=>/^photos\/.+\.jpg$/.test(k)).map(k=>k.slice(7,-4)),todo=all.filter(i=>!have.has(i));
+  let done=all.length-todo.length;bar.max=all.length;const step=()=>{bar.value=done;say(`Copying photos: ${done} of ${all.length}. Keep this page open.`)};step();
+  await Promise.all([1,2,3,4].map(async()=>{for(let i;i=todo.pop();){const b=await zip.get(`photos/${i}.jpg`)('image/jpeg');await again(async()=>{try{await hosted.putPhoto(i,b)}catch(x){if(!/exist/i.test(x.message))throw x}});done++;step()}}));
+  say('Copying recipes');const n=await again(()=>hosted.addDocs('recipes',recipes));
+  say(`Done. ${n} ${n===1?'recipe':'recipes'} added${n<recipes.length?`, ${recipes.length-n} already here`:''}, with ${all.length} photos checked.`);$('go').hidden=false}
+ catch(x){console.error(x);say('It stopped before finishing. Check your connection, then choose the same file again. It carries on from where it stopped.');$('pick').hidden=false}
+ removeEventListener('beforeunload',stay)};
+const stay=e=>e.preventDefault();
+}
+</script></body></html>

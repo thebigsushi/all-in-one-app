@@ -26,6 +26,7 @@ http.createServer(async (q, a) => {
   if (u.pathname.startsWith('/storage/v1/object/sign/photos') && q.method === 'POST')
     return json(200, JSON.parse(body).paths.map(p => files.has(p) && p.startsWith(who() + '/') ? {path: p, signedURL: '/object/sign/photos/' + p + '?token=t', error: null} : {path: p, signedURL: null, error: 'missing'}));
   if (u.pathname.startsWith('/storage/v1/object/sign/photos/')) { a.writeHead(200, {'content-type': 'image/jpeg'}); return a.end(files.get(u.pathname.slice(31))); }
+  if (u.pathname === '/storage/v1/object/list/photos') { const o = JSON.parse(body); return json(200, [...files.keys()].filter(k => k.startsWith(who() + '/') && k.startsWith(o.prefix)).slice(o.offset, o.offset + o.limit).map(k => ({name: k.split('/')[1], id: k}))); }
   if (u.pathname.startsWith('/storage/v1/object/photos/')) {
     const p = u.pathname.slice(26); if (!p.startsWith(who() + '/')) return json(403, {message: 'denied'});
     const s = body.indexOf(Buffer.from([0xff, 0xd8])); files.set(p, body.subarray(s)); return json(200, {Key: 'photos/' + p, Id: p});

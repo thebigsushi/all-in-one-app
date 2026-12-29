@@ -161,6 +161,10 @@ window.hosted = {signedIn, photos, photo: id => urls.get(id)?.url || '',
   signOut: async () => { try { localStorage.removeItem(store()); } catch {} await sb.auth.signOut({scope: 'local'}); },
   share: async recipe => { await signedIn; return (await run(sb.from('shares').upsert({recipe_id: recipe}, {onConflict: 'user_id,recipe_id'}).select('token').single())).token; },
   unshare: async recipe => { await signedIn; await run(sb.from('shares').delete().eq('recipe_id', recipe)); },
+  // For recipes/restore.html. Nothing already saved is replaced.
+  photoIds: async () => { await signedIn; const out = []; for (let offset = 0; ;) { const r = await run(sb.storage.from('photos').list(user.id, {limit: 1000, offset})); out.push(...r.map(x => x.name)); offset += r.length; if (r.length < 1000) return out; } },
+  putPhoto: async (id, blob) => { await signedIn; await run(sb.storage.from('photos').upload(user.id + '/' + id, blob, {contentType: blob.type, cacheControl: '31536000'})); },
+  addDocs: async (col, rows) => { await signedIn; let n = 0; for (let i = 0; i < rows.length; i += 50) n += (await run(sb.from('docs').upsert(rows.slice(i, i + 50).map(r => ({app, col, id: r.id, data: r.data})), {onConflict: 'user_id,app,col,id', ignoreDuplicates: true}).select('id'))).length; return n; },
   shared: async () => { await signedIn; return (await run(sb.from('shares').select('recipe_id'))).map(r => r.recipe_id); }};
 const parts = {db: {doc, collection: c => query(c)}, assets, downloads};
 window.claude = {use: async name => { if (!parts[name]) return null; await signedIn; return parts[name]; }};
