@@ -27,8 +27,8 @@ input[type=text]{font:500 16px Barlow,system-ui,sans-serif;width:100%;min-height
 <style>
 #top{background:var(--track);color:#fff;padding-bottom:0}
 #top h1{font-size:44px}#top .row{justify-content:space-between}
-.file{background:var(--you);color:#10272c;border-color:var(--you)}.file input{position:absolute;opacity:0;width:1px;height:1px}
-#msg{margin-top:12px;padding:12px 14px;background:var(--deep);border-radius:6px}#msg .row{margin-top:10px}
+.file,.go{background:var(--you);color:#10272c;border-color:var(--you)}.file input{position:absolute;opacity:0;width:1px;height:1px}
+#msg{margin-top:12px;padding:12px 14px;background:#12505c;border-radius:6px}#msg .row{margin-top:10px}
 #lanes{background:var(--track);color:#fff;padding-top:20px;padding-bottom:0}
 .lane{border-top:4px solid #fff;padding:14px 0 16px}.lane:last-child{border-bottom:4px solid #fff}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px}
@@ -41,8 +41,7 @@ input[type=text]{font:500 16px Barlow,system-ui,sans-serif;width:100%;min-height
 </style>
 <header class="band" id="top">
  <div class="row"><div><h1>Beat 2026</h1><p id="when">Loading your totals</p></div>
- <div class="row"><a class="btn" href="../">Home</a><label class="file">Import Peloton CSV<input type="file" id="csv" accept=".csv,text/csv"></label></div></div>
- <div id="msg" role="status" hidden></div>
+ <div class="row"><a class="btn" href="../">Home</a><a class="btn go" href="https://members.onepeloton.com/home/" target="_blank" rel="noopener">Peloton</a></div></div>
 </header>
 <main>
 <section class="band" id="lanes"></section>
@@ -53,7 +52,8 @@ input[type=text]{font:500 16px Barlow,system-ui,sans-serif;width:100%;min-height
  <div id="gf"><label>Minutes<input type="text" inputmode="decimal" id="g-min"></label><label>Strength min<input type="text" inputmode="decimal" id="g-str"></label><label>Bike mi<input type="text" inputmode="decimal" id="g-bike"></label><label>Walk mi<input type="text" inputmode="decimal" id="g-walk"></label><label>Anna min<input type="text" inputmode="decimal" id="g-anna"></label></div>
  <style>#week{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin:0 0 14px;font-size:18px;font-weight:600}#week label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}#week input{width:22px;height:22px;margin:0;accent-color:var(--you);cursor:pointer}@media(max-width:600px){#week{display:grid}}</style>
  <div id="week" role="group" aria-label="Weekly goals on your schedule"><span id="w-min"></span><label><input type="checkbox" id="k-walk"><span id="w-walk"></span></label><label><input type="checkbox" id="k-bike"><span id="w-bike"></span></label><label><input type="checkbox" id="k-str"><span id="w-str"></span></label><label><input type="checkbox" id="k-anna"><span id="w-anna"></span></label></div>
- <div class="row"><button id="g26">Use 2026 totals</button><button id="gs" hidden>Use stretch goals</button></div>
+ <div class="row"><button id="g26">Use 2026 totals</button><button id="gs" hidden>Use stretch goals</button><label class="file">Import Peloton CSV<input type="file" id="csv" accept=".csv,text/csv"></label></div>
+ <div id="msg" role="status" hidden></div>
 </section>
 </main>
 
@@ -75,6 +75,7 @@ function say(text,btns=[]){
  const b=$('msg');b.replaceChildren();b.hidden=!text;if(!text)return;
  const p=document.createElement('p');p.textContent=text;p.style.whiteSpace='pre-line';b.append(p);
  if(btns.length){const r=document.createElement('div');r.className='row';for(const[t,fn]of btns){const x=document.createElement('button');x.textContent=t;x.onclick=fn;r.append(x)}b.append(r)}
+ b.scrollIntoView({block:'nearest'});
 }
 const put=(el,v)=>{if(document.activeElement!==el)el.value=v};
 function render(){

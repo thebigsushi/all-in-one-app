@@ -19,13 +19,13 @@ let n = 0; const ok = (name, v) => { assert(v, name); console.log('ok', ++n, nam
   ok('home links stay inside the app', (await a.$$eval('.links a', x => x.map(e => e.href))).filter(h => h.startsWith(U)).length === 4);
   if (process.env.SHOTS) await a.screenshot({path: process.env.SHOTS + '/home.png', fullPage: true});
   // peloton
-  await a.click('text=Peloton Goals'); await a.waitForFunction(() => !document.getElementById('week').hidden);
+  await a.click('text=Peloton Goals'); await a.waitForURL(/peloton/); await a.waitForFunction(() => !document.getElementById('week').hidden);
   await a.setInputFiles('#csv', {name: 'w.csv', mimeType: 'text/csv', buffer: Buffer.from('Workout Timestamp,Instructor Name,Length (minutes),Fitness Discipline,Distance (mi)\n2026-12-01 07:00 (PST),Anna Greenberg,20,Strength,\n2026-12-02 07:00 (PST),X,30,Cycling,8.5\n')});
   await a.click('text="Save"'); await a.waitForSelector('text=Saved.'); await a.reload(); await a.waitForFunction(() => document.getElementById('g-min').value);
   ok('peloton import survives a reload', await a.inputValue('#g-min') === '50' && await a.inputValue('#g-anna') === '20');
   await a.click('text="Home"'); await a.waitForURL(U); ok('Home button returns to the home page', true);
   // weight
-  await a.click('text=Weight Tracker'); await a.waitForFunction(() => !document.getElementById('msg')?.textContent.includes('Loading'));
+  await a.click('text=Weight Tracker'); await a.waitForURL(/weight/); await a.waitForFunction(() => !document.getElementById('msg')?.textContent.includes('Loading'));
   await a.evaluate(async () => { const db = await claude.use('db'); await db.doc('months/2026-12').set({days: {'01': {lb: 200, note: ''}}}); await db.doc('months/2026-12').update({days: {'02': {lb: 199, note: 'x'}}}); await db.doc('months/2026-12').update({days: {'01': null}}); });
   const m = await a.evaluate(async () => (await (await claude.use('db')).doc('months/2026-12').get()).data());
   ok('updates merge into saved data and keep nulls', m.days['01'] === null && m.days['02'].lb === 199);
