@@ -83,7 +83,14 @@ function doc(path) {
     set: async data => { await signedIn; await run(sb.from('docs').upsert({app, col, id, data})); wrote(col, id, freeze(structuredClone(data))); },
     // Merges inside the database, so two devices changing different entries of one day don't undo each other.
     update: async patch => { await signedIn; const data = await run(sb.rpc('merge_doc', {p_app: app, p_col: col, p_id: id, p_patch: patch})); wrote(col, id, freeze(data)); },
-    delete: async () => { await signedIn; await run(mine(sb.from('docs').delete())); wrote(col, id, undefined); }};
+    delete: async () => { await signedIn; await run(mine(sb.from('docs').delete())); wrote(col, id, undefined); },
+    onSnapshot(next, bad) {
+      let sig;
+      const emit = data => { const s = JSON.stringify(data) ?? ''; if (s !== sig) { sig = s; next(snap(id, data)); } };
+      const w = {col, apply: (i, data) => { if (i === id) emit(data); },
+        async load() { try { let r, at; do { at = writes; r = await this.ref.get(); } while (at !== writes); if (watchers.has(w)) emit(r.data()); } catch (e) { if (sig === undefined && watchers.has(w)) bad?.(e); } }, ref: this};
+      watchers.add(w); w.load(); return () => watchers.delete(w);
+    }};
 }
 function query(col, wh = [], sort = null, max = 0) {
   const field = f => 'data->>' + f;

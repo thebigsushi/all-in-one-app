@@ -3,13 +3,16 @@
 
 create table if not exists public.docs (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  app text not null check (app in ('peloton', 'weight', 'calories', 'recipes')),
+  app text not null,
   col text not null,
   id text not null,
   data jsonb not null check (jsonb_typeof(data) = 'object'),
   updated_at timestamptz not null default now(),
   primary key (user_id, app, col, id)
 );
+
+alter table public.docs drop constraint if exists docs_app_check;
+alter table public.docs add constraint docs_app_check check (app in ('peloton', 'weight', 'calories', 'recipes', 'range'));
 
 -- A recipe with a row here can be read, without signing in, by anyone who has its token.
 create table if not exists public.shares (

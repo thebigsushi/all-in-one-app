@@ -3,7 +3,7 @@
 A home page and four small apps, served as plain files with no build step. Saved data lives in Supabase, never in this repository.
 
 - `index.html`: home page
-- `peloton/`, `weight/`, `calories/`, `recipes/`: the apps; `recipes/share.html` shows one shared recipe without a sign-in
+- `peloton/`, `weight/`, `calories/`, `recipes/`, `range/`: the apps; `recipes/share.html` shows one shared recipe without a sign-in
 - `shared/app.js`: sign-in and saving, used by every page; `shared/config.js`: which Supabase project to use
 - `supabase/setup.sql`: tables, access rules and the photo bucket
 - `calories/data/`: food list from Open Food Facts (ODbL) and USDA; the two scripts in `calories/` rebuild it

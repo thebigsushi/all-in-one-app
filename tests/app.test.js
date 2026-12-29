@@ -16,7 +16,7 @@ let n = 0; const ok = (name, v) => { assert(v, name); console.log('ok', ++n, nam
   await p0.fill('#gate [name=email]', 'a@example.com'); await p0.fill('#gate [name=password]', 'wrong'); await p0.click('#gate button');
   await p0.waitForFunction(() => document.querySelector('#gate [role=alert]').textContent); ok('wrong password is refused', (await p0.textContent('#gate [role=alert]')).includes("don't match"));
   const a = await person('a@example.com'), other = await person('b@example.com');
-  ok('home links stay inside the app', (await a.$$eval('.links a', x => x.map(e => e.href))).filter(h => h.startsWith(U)).length === 4);
+  ok('home links stay inside the app', (await a.$$eval('.links a', x => x.map(e => e.href))).filter(h => h.startsWith(U)).length === 5);
   if (process.env.SHOTS) await a.screenshot({path: process.env.SHOTS + '/home.png', fullPage: true});
   // peloton
   await a.click('text=Peloton Goals'); await a.waitForURL(/peloton/); await a.waitForFunction(() => !document.getElementById('week').hidden);
@@ -50,6 +50,12 @@ let n = 0; const ok = (name, v) => { assert(v, name); console.log('ok', ++n, nam
   await a.fill('#q', 'banana'); await a.waitForFunction(() => /banana/i.test(document.body.innerText)); ok('food search works from shipped files', true);
   const [dl] = await Promise.all([a.waitForEvent('download'), a.click('#exp')]); ok('CSV export downloads', dl.suggestedFilename().endsWith('.csv'));
   if (process.env.SHOTS) await a.screenshot({path: process.env.SHOTS + '/calories.png', fullPage: true});
+  // range log
+  await a.goto(U); await a.click('text="Range Log"'); await a.waitForSelector('text=+ Add your first session'); await a.click('text="+ Add your first session"');
+  await a.fill('#pastebox', 'Date: 2026-12-20\nClub Type,Carry Distance,Total Distance,Ball Speed,Side Carry\n7i,150,158,110,L 4\n7i,154,161,112,R 2\nPW,110,114,90,1\n'); await a.click('text="Read pasted data"'); await a.click('text="Save session"'); await a.waitForURL(/#s-/);
+  await a.reload(); await a.waitForSelector('h1:has-text("December 20, 2026")'); await a.goto(U + 'range/#overview'); await a.waitForSelector('td:has-text("7i")'); ok('range session survives a reload', (await a.textContent('main')).includes('152.0'));
+  if (process.env.SHOTS) await a.screenshot({path: process.env.SHOTS + '/range.png', fullPage: true});
+  await a.fill('#goal', 'tempo'); await a.click('text="Save focus"'); await a.waitForSelector('text=Focus saved'); await a.reload(); await a.waitForFunction(() => document.getElementById('goal')?.value === 'tempo'); ok('practice focus survives a reload', true);
   // privacy between accounts
   await other.goto(U + 'recipes/'); await other.waitForFunction(() => document.getElementById('count').textContent !== 'Loading your recipes');
   ok('another account sees nothing', await other.textContent('#count') === 'Nothing saved yet');
@@ -58,7 +64,7 @@ let n = 0; const ok = (name, v) => { assert(v, name); console.log('ok', ++n, nam
   const a2 = await person('a@example.com', 1100); await a2.goto(U + 'recipes/'); await a2.waitForSelector('text=Test Soup');
   await a.goto(U + 'recipes/'); await a.waitForSelector('text=Test Soup'); await a.evaluate(async () => { const db = await claude.use('db'), id = (await db.collection('recipes').get()).docs[0].id; await db.doc('recipes/' + id).update({title: 'Renamed Soup'}); });
   await a2.waitForTimeout(2100); await a2.evaluate(() => dispatchEvent(new Event('focus'))); await a2.waitForSelector('text=Renamed Soup'); ok('a second device catches up when you return to it', true);
-  for (const p of ['', 'peloton/', 'weight/', 'calories/', 'recipes/']) { await a.goto(U + p); await a.waitForTimeout(400); ok('no sideways scroll on a phone: /' + p, await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); }
+  for (const p of ['', 'peloton/', 'weight/', 'calories/', 'recipes/', 'range/']) { await a.goto(U + p); await a.waitForTimeout(400); ok('no sideways scroll on a phone: /' + p, await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); }
   await a.goto(U); await a.click('#out'); await a.waitForSelector('#gate h1'); ok('sign out works', true);
   ok('no script errors ' + errors.join(), !errors.length);
   await b.close();

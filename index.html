@@ -24,6 +24,9 @@ section{background:var(--wall);color:var(--ink);display:flex;flex-direction:colu
 section>svg{display:block;width:100%;height:auto;background:var(--lit)}
 .info{padding:14px 16px 18px;display:grid;gap:10px;align-content:start}
 .links{display:flex;flex-wrap:wrap;gap:8px}
+/* Outside the house: a driving range, full width */
+#yard{--grass:light-dark(#2f8f6b,#1c5a45);--mow:light-dark(#39a07a,#226850);--mat:light-dark(#175a3e,#0f4430);background:var(--mow);color:#fff}
+#yard{overflow:hidden}#yard>svg{height:230px;width:max(100%,960px);align-self:center;flex:none;background:var(--grass)}#yard h2{color:#fff}#yard .info{padding:6px 16px 22px;justify-items:center}#yard a{width:auto;min-width:150px;justify-content:center}
 /* Two buttons: first at the left edge, second at the right edge */
 @media(min-width:711px){.pair{justify-content:space-between}}
 a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:6px;background:var(--you);color:#10272c;font-weight:600;line-height:1.2;text-decoration:none}
@@ -61,6 +64,20 @@ a:hover{text-decoration:underline}
 
 </div>
 </main>
+<section id="yard">
+<svg viewBox="0 0 960 230" aria-hidden="true">
+<path fill="var(--grass)" d="M-2000 0h5000v230h-5000z"/><path fill="var(--mow)" d="M-2000 0h5000v34h-5000zM-2000 72h5000v44h-5000zM-2000 164h5000v66h-5000z"/>
+<g transform="translate(-46)"><ellipse cx="640" cy="54" rx="92" ry="21" fill="var(--you)"/><ellipse cx="736" cy="70" rx="34" ry="10" fill="#f3e3b3"/>
+<path d="M640 56V4" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M642 4l36 11-36 11z" fill="#f4c430"/><ellipse cx="640" cy="57" rx="7" ry="3" fill="#0b3a44"/></g>
+<g fill="#fff"><circle cx="560" cy="62" r="3"/><circle cx="628" cy="50" r="3"/><circle cx="478" cy="58" r="3"/><circle cx="462" cy="98" r="3.500"/><circle cx="560" cy="102" r="3.500"/><circle cx="270" cy="60" r="3"/></g>
+<g font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="21" text-anchor="middle"><path d="M424 50v26M786 100v24M176 84v24M862 26v20" stroke="#fff" stroke-width="5"/><path d="M398 24h52v28h-52zM760 72h52v30h-52zM150 56h52v30h-52zM836 0h52v28h-52z" fill="#fff"/><g fill="#0b3a44"><text x="424" y="45">150</text><text x="786" y="95">100</text><text x="176" y="79">100</text><text x="862" y="22">200</text></g></g>
+<path d="M392 176h176l26 44H366z" fill="#0b3a44"/><path d="M402 182h156l18 32H384z" fill="var(--mat)"/><path d="M430 188h100" stroke="#fff" stroke-width="3" opacity=".55"/>
+<path d="M480 206v-14M474 191h12" stroke="#f4c430" stroke-width="4" stroke-linecap="round"/><circle cx="480" cy="181" r="9" fill="#fff"/>
+<path d="M606 178h48l-7 40h-34z" fill="#8fe3d6"/><path d="M610 178q20-34 40 0" fill="none" stroke="#fff" stroke-width="3"/><g fill="#fff" stroke="#0b3a44" stroke-width="1.500"><circle cx="617" cy="174" r="7"/><circle cx="630" cy="171" r="7"/><circle cx="643" cy="174" r="7"/></g>
+<g transform="translate(30 36) rotate(8 300 186)"><path d="M282 92V44M300 92V30M318 92V48" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path fill="#fff" d="M286 48c-2-16-14-20-26-14-6 4-4 14 4 14zM304 34c-2-18-16-22-30-15-6 4-4 15 4 15zM315 52l3-20 20 12c5 4 2 10-4 10z"/><path d="M328 106c24 8 24 40 2 50" fill="none" stroke="#0b3a44" stroke-width="8"/><path fill="#0b3a44" d="M270 84h60v12h-60zM273 100h54l-4 86h-46z"/><path fill="#f4c430" d="M283 132h34l-2 40h-30z"/></g>
+</svg>
+<div class="info"><h2>Golf Practice</h2><div class="links"><a href="range/">Range Log</a></div></div>
+</section>
 <div class="ground"><button type="button" id="out">Sign out</button></div>
 <script>document.getElementById('out').onclick=()=>hosted.signOut()</script>
 </body></html>
