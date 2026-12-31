@@ -41,6 +41,17 @@ let n = 0; const ok = (name, v) => { assert(v, name); console.log('ok', ++n, nam
   ok('shared link opens without signing in and hides notes', (await g.textContent('body')).includes('2 cups stock') && !(await g.content()).includes('private note'));
   if (process.env.SHOTS) { await a.screenshot({path: process.env.SHOTS + '/recipe.png', fullPage: true}); await g.screenshot({path: process.env.SHOTS + '/share.png', fullPage: true}); }
   await a.click('text="Stop sharing"'); await a.waitForSelector('text=Stopped sharing'); await g.reload(); await g.waitForSelector("text=isn't shared"); ok('a stopped link no longer opens', true);
+  // espresso settings
+  await a.click('text="All recipes"'); await a.click('#cats [data-v="=Espresso"]'); ok('Espresso section starts empty', (await a.textContent('#none')).includes('No recipes in Espresso yet'));
+  await a.click('text="Add recipe"'); await a.waitForSelector('#f-shot'); ok('adding from the Espresso section shows the shot settings', await a.isVisible('#f-shot') && await a.getAttribute('#f-cats [data-c="Espresso"]', 'aria-pressed') === 'true');
+  for (const [k, v] of Object.entries({title: 'Test Latte', shot_beans: 'Roaster <b>Blend</b>', shot_roasted: '2026-12-20', shot_size: 'Double', shot_grind: '12', shot_in_g: '18', shot_out_g: 'lots', shot_sec: '28', shot_milk: '6 oz whole'})) await a.fill('#f-' + k, v);
+  await a.selectOption('#f-shot_rating', '4'); await a.click('#f-save'); await a.waitForSelector('text=Espresso out needs to be a number.'); await a.fill('#f-shot_out_g', '36'); await a.click('#f-save'); await a.waitForSelector('text=Saved.');
+  await a.reload(); await a.waitForSelector('#e-fig dd'); const shot = await a.innerText('#e-fig');
+  ok('shot settings survive a reload', ['Roaster <b>Blend</b>', 'Dec 20, 2026', 'Double', '18 g', '36 g', '1 to 2', '28 sec', '6 oz whole', '4 of 5'].every(x => shot.includes(x)));
+  if (process.env.SHOTS) { await a.screenshot({path: process.env.SHOTS + '/espresso.png', fullPage: true}); await a.click('#r-edit'); await a.waitForSelector('#f-shot'); await a.screenshot({path: process.env.SHOTS + '/espresso-form.png', fullPage: true}); await a.click('#f-cancel'); await a.setViewportSize({width: 1200, height: 844}); await a.screenshot({path: process.env.SHOTS + '/espresso-wide.png', fullPage: true}); await a.setViewportSize({width: 390, height: 844}); }
+  await a.click('text="All recipes"'); await a.click('#cats [data-v="=Espresso"]'); const row = await a.innerText('#ul'); ok('the Espresso list shows settings and only espresso', row.includes('Grind 12') && row.includes('18 g in') && !row.includes('Test Soup'));
+  if (process.env.SHOTS) await a.screenshot({path: process.env.SHOTS + '/espresso-list.png'});
+  await a.click('#cats [data-v=""]'); await a.click('#ul >> text=Test Soup'); ok('other recipes have no shot settings', await a.isHidden('#r-shot') && await a.evaluate(async () => (await (await claude.use('db')).collection('recipes').get()).docs.every(d => d.data().title !== 'Test Soup' || !('shot_beans' in d.data()))));
   // recipe to calorie tracker
   await a.click('#n-send'); await a.waitForURL(/calories/); await a.waitForSelector('#d-t:has-text("Test Soup")'); ok('recipe reaches the calorie tracker', true);
   await a.click('#d-save'); await a.waitForFunction(() => document.body.textContent.includes('Test Soup')); await a.waitForTimeout(500);

@@ -66,6 +66,9 @@ textarea{resize:vertical;line-height:1.5;display:block}
 #r-nut{margin-top:28px;border-top:1px solid var(--line);padding-top:24px}#n-fig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 8px}#n-fig b{display:block;font:700 32px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}
 #r-nut p{max-width:62ch}#r-nut .row{margin-top:14px}#n-det{margin-top:12px}#n-det summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600}#n-det li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--line)}#n-det ul{list-style:none;margin:0;padding:0}
 #f-nut{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#f-nut legend{padding:0 0 6px;font-weight:600}#f-nut label{grid-column:auto;font-weight:500}
+/* espresso */
+#r-shot{border-bottom:1px solid var(--line)}#e-fig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 14px;margin:14px 0 0;grid-auto-flow:dense}#e-fig div{border-top:3px solid var(--you);padding-top:8px}#e-fig dt{font-weight:500}#e-fig dd{margin:0;font:700 28px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}#e-fig .wide{grid-column:span 2}#e-txt{margin-top:12px}
+#f-shot{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 16px}#f-shot legend{padding:0 0 6px;font:700 28px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}#f-shot select{margin-top:4px}
 /* form */
 #f-pics div{position:relative}#f-pics img{width:110px;height:110px;object-fit:cover;border-radius:6px;display:block}#f-pics button{margin-top:6px}
 form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
@@ -73,10 +76,10 @@ form label{font-weight:600;grid-column:span 3}form label small{font-weight:400;f
 form .w2{grid-column:span 2}form .w6{grid-column:1/-1}form input,form textarea{margin-top:4px}
 #paste{padding-block:20px}#paste textarea{margin:8px 0 12px}#paste p{max-width:65ch}
 @media(max-width:640px){
- #n-fig,#f-nut{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #n-fig,#f-nut,#e-fig{grid-template-columns:repeat(2,minmax(0,1fr))}
  #cats{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:5px 16px 10px}
  #r-body,#empty{grid-template-columns:minmax(0,1fr)}#r-ing,#r-steps{padding-inline:16px}#empty svg{justify-self:start;max-width:260px;grid-row:1}
- form label{grid-column:1/-1}h1{font-size:38px}#find{grid-template-columns:minmax(0,1fr) 124px}
+ form label{grid-column:1/-1}#f-shot .w2{grid-column:span 3}h1{font-size:38px}#find{grid-template-columns:minmax(0,1fr) 124px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><script src="../shared/supabase.js"></script><script src="../shared/config.js"></script><script src="../shared/app.js" data-app="recipes"></script>
@@ -98,6 +101,7 @@ form .w2{grid-column:span 2}form .w6{grid-column:1/-1}form input,form textarea{m
 <section id="v-recipe" hidden>
  <header class="band dark"><div class="row between"><a class="btn" href="#">All recipes</a><div class="row"><button type="button" id="r-fav" class="star" aria-label="Favorite"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 6 6.500.8-4.800 4.500 1.300 6.500-5.800-3.300-5.800 3.300 1.300-6.500L2.700 9.600l6.500-.8z"/></svg></button><button type="button" id="r-share">Share</button><a class="btn" id="r-edit">Edit</a><button type="button" id="r-del">Delete</button></div></div>
   <h1 id="r-title"></h1><p id="r-meta"></p></header>
+ <section id="r-shot" class="band" hidden><h2>Shot settings</h2><dl id="e-fig"></dl><p id="e-txt" class="soft"></p></section>
  <div id="r-body"><section id="r-ing" class="deep"><div id="r-pics" class="pics" hidden></div><h2>Ingredients</h2>
    <div id="serv" class="row"><button type="button" id="less" aria-label="Fewer servings">&minus;</button><output id="s-out"></output><button type="button" id="more" aria-label="More servings">+</button></div>
    <p id="s-note" hidden>Amounts written inside the steps stay as the original recipe.</p><ul id="r-ul"></ul></section>
@@ -113,6 +117,7 @@ form .w2{grid-column:span 2}form .w6{grid-column:1/-1}form input,form textarea{m
  <form id="f" class="band" novalidate>
   <label class="w6">Name<input id="f-title" autocomplete="off"></label>
   <div class="w6"><b id="f-cl" style="font-weight:600">Categories <small class="soft" style="font-weight:400;font-size:14px">pick as many as fit</small></b><div id="f-cats" class="row" role="group" aria-labelledby="f-cl"></div></div>
+  <fieldset id="f-shot" class="w6" hidden><legend>Shot settings</legend></fieldset>
   <label class="w6">Where it's from <small>link or person</small><input id="f-source" autocomplete="off"></label>
   <label class="w2">Servings<input id="f-servings" inputmode="numeric" autocomplete="off"></label>
   <label class="w2">Prep minutes<input id="f-prep_min" inputmode="numeric" autocomplete="off"></label>
@@ -132,14 +137,21 @@ form .w2{grid-column:span 2}form .w6{grid-column:1/-1}form input,form textarea{m
 // title, source, notes: text; categories: list of text from CATS; servings, prep_min, cook_min: number or null;
 // kcal, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sodium_mg: number PER SERVING or null; nutrition_source: 'estimate', 'entered' or '';
 // nutrition_lines: list of {name, kcal} for the whole recipe, from an estimate.
+// Espresso recipes also have shot_beans, shot_size, shot_grind, shot_temp, shot_milk: text; shot_roasted: 'YYYY-MM-DD' or ''; shot_in_g, shot_out_g, shot_sec, shot_rating (1 to 5): number or null.
 // ingredients, steps: list of text; photos: list of photo ids, files in the private "photos" bucket; favorite: boolean; created_at, updated_at: ISO timestamps.
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
  F=['title','source','servings','prep_min','cook_min','ingredients','steps','notes'],
- CATS=['Air Fryer','Appetizers','Best Body','Beverages','Blackstone','Bread','Breakfast','Burgers','Casseroles','Desserts','Experimenting','Fish','Hello Fresh','Instant Pot','Main Course','Meat','Pasta','Pizza','Poultry','Purple Carrot','Salads','Sandwich','Sauces','Side Dish','Skinny Taste','Snacks','Social Media','Soups'],STAR=$('r-fav').innerHTML;
+ CATS=['Air Fryer','Appetizers','Best Body','Beverages','Blackstone','Bread','Breakfast','Burgers','Casseroles','Desserts','Espresso','Experimenting','Fish','Hello Fresh','Instant Pot','Main Course','Meat','Pasta','Pizza','Poultry','Purple Carrot','Salads','Sandwich','Sauces','Side Dish','Skinny Taste','Snacks','Social Media','Soups'],STAR=$('r-fav').innerHTML;
 const NUT=[['kcal','Calories',''],['protein_g','Protein','g'],['carbs_g','Carbs','g'],['fat_g','Fat','g'],['fiber_g','Fiber','g'],['sugar_g','Sugar','g'],['sodium_mg','Sodium','mg']],NK=NUT.map(x=>x[0]),
  TRACKER='../calories/';
 $('f-nut').insertAdjacentHTML('beforeend',NUT.map(([k,l,u])=>`<label>${l}${u?` <small>${u}</small>`:''}<input id="f-${k}" inputmode="decimal" autocomplete="off"></label>`).join(''));
 F.push(...NK);
+// key, label, hint, kind, form width, unit on the recipe page
+const ESP=[['shot_beans','Beans','roaster and name','text','',''],['shot_roasted','Roasted on','','date','',''],['shot_size','Shot size','','text','w2',''],['shot_grind','Grind setting','','text','w2',''],['shot_temp','Water temperature','','text','w2',''],
+ ['shot_in_g','Coffee in','grams','num','w2','g'],['shot_out_g','Espresso out','grams','num','w2','g'],['shot_sec','Shot time','seconds','num','w2','sec'],['shot_milk','Milk','kind and amount','text','',''],['shot_rating','Rating','','rate','','of 5']],EK=ESP.map(x=>x[0]),
+ isShot=r=>r.categories.includes('Espresso'),got=(r,k)=>r[k]!=null&&r[k]!=='';
+$('f-shot').insertAdjacentHTML('beforeend',ESP.map(([k,l,h,t,w])=>`<label${w?` class="${w}"`:''}>${l}${h?` <small>${h}</small>`:''}${t==='rate'?`<select id="f-${k}"><option value="">Not rated</option>${[5,4,3,2,1].map(n=>`<option value="${n}">${n} of 5</option>`).join('')}</select>`:`<input id="f-${k}"${t==='date'?' type="date"':t==='num'?' inputmode="decimal"':''} autocomplete="off">`}</label>`).join(''));
+F.push(...EK);
 let sample=null,busy='',db=null,assets=null,fp=[],fc=[],all=new Map(),loaded=false,filter='',cur=null,want=0,ticks=new Set(),form=null,clean='',saving=false,hide=0;
 
 function say(text,act,fn){
@@ -194,14 +206,23 @@ function list(){
  if(filter==='*'&&!rs.some(r=>r.favorite))filter='';
  const chips=[...(rs.some(r=>r.favorite)?[['*','Favorites']]:[]),...cats.map(c=>['='+c,c])];
  $('cats').innerHTML=[['','All Recipes'],...chips].map(([v,t])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${v===filter}">${esc(t)}</button>`).join('');
- const hit=rs.filter(r=>(!filter||(filter==='*'?r.favorite:r.categories.includes(filter.slice(1))))&&(h=>q.every(w=>h.includes(w)))([r.title,...r.categories,r.source,...r.ingredients].join(' ').toLowerCase()));
+ const hit=rs.filter(r=>(!filter||(filter==='*'?r.favorite:r.categories.includes(filter.slice(1))))&&(h=>q.every(w=>h.includes(w)))([r.title,...r.categories,r.source,isShot(r)?r.shot_beans||'':'',...r.ingredients].join(' ').toLowerCase()));
  hit.sort((a,b)=>(s==='new'?b.created_at.localeCompare(a.created_at):s==='fast'?(mins(a)||1e9)-(mins(b)||1e9):0)||a.title.localeCompare(b.title));
  $('count').textContent=!loaded?'Loading your recipes':hit.length<rs.length?`${hit.length} of ${rs.length} recipes`:rs.length===1?'1 recipe':rs.length?rs.length+' recipes':'Nothing saved yet';
  $('find').hidden=loaded&&!rs.length;$('empty').hidden=!loaded||!!rs.length;$('none').textContent=filter&&!q.length?`No recipes in ${filter==='*'?'Favorites':filter.slice(1)} yet.`:'No recipes match. Try a different word or category.';$('none').hidden=!rs.length||!!hit.length;$('ul').hidden=!hit.length;
- $('ul').innerHTML=hit.map(r=>`<li>${r.photos.length?`<img src="${esc(pic(r.photos[0]))}" alt="" loading="lazy">`:''}<a href="#r-${esc(r.id)}"><b>${esc(r.title)}</b>${esc([...r.categories,mins(r)?time(mins(r)):'',r.servings?'Serves '+r.servings:''].filter(Boolean).join(', '))}</a><button type="button" class="star" data-id="${esc(r.id)}" aria-pressed="${!!r.favorite}" aria-label="Favorite ${esc(r.title)}">${STAR}</button></li>`).join('')}
+ $('ul').innerHTML=hit.map(r=>`<li>${r.photos.length?`<img src="${esc(pic(r.photos[0]))}" alt="" loading="lazy">`:''}<a href="#r-${esc(r.id)}"><b>${esc(r.title)}</b>${esc([...(filter==='=Espresso'&&shotLine(r).length?shotLine(r):r.categories),mins(r)?time(mins(r)):'',r.servings?'Serves '+r.servings:''].filter(Boolean).join(', '))}</a><button type="button" class="star" data-id="${esc(r.id)}" aria-pressed="${!!r.favorite}" aria-label="Favorite ${esc(r.title)}">${STAR}</button></li>`).join('')}
 const fig=(n,k)=>n==null?'–':k==='kcal'||k==='sodium_mg'?Math.round(n).toLocaleString('en-US'):+n.toFixed(1),
  // The calorie tracker reads this from its address or its search box: whole numbers per serving, x if unknown. An address holds at most 128 characters after the #.
  code=r=>(['recipe',r.id.replace(/-/g,'').toLowerCase(),...NK.map(k=>r[k]==null?'x':Math.round(r[k])),r.title.normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'Recipe'].join('-')).slice(0,120).replace(/-+$/,'');
+const day=d=>{const x=new Date(d+'T12:00');return isNaN(x)?d:x.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})},
+ ratio=r=>r.shot_in_g>0&&r.shot_out_g>0?'1 to '+ +(r.shot_out_g/r.shot_in_g).toFixed(1):'',
+ shotLine=r=>[r.shot_beans,r.shot_grind&&'Grind '+r.shot_grind,r.shot_in_g!=null&&r.shot_in_g+' g in',r.shot_out_g!=null&&r.shot_out_g+' g out',r.shot_sec!=null&&r.shot_sec+' sec'].filter(Boolean);
+function shot(r){
+ $('r-shot').hidden=!isShot(r);if(!isShot(r))return;
+ const rows=ESP.filter(([k])=>got(r,k)).map(([k,l,,t,,u])=>[l,t==='date'?day(r[k]):r[k]+(u?' '+u:''),k==='shot_beans'||k==='shot_milk']),x=ratio(r);
+ if(x)rows.splice(rows.findIndex(y=>y[0]==='Espresso out')+1,0,['Ratio',x]);
+ $('e-fig').hidden=!rows.length;$('e-fig').innerHTML=rows.map(([l,v,w])=>`<div${w?' class="wide"':''}><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('');
+ $('e-txt').hidden=!!rows.length;$('e-txt').textContent='No settings saved yet. Add your beans, grind and shot with Edit.'}
 function nutrition(r){
  const has=r.kcal!=null,est=r.nutrition_source==='estimate',ln=r.nutrition_lines||[];
  $('n-fig').hidden=!has;$('n-fig').innerHTML=NUT.slice(0,4).map(([k,l,u])=>`<div><b>${fig(r[k],k)}${u&&r[k]!=null?' '+u:''}</b>${l}</div>`).join('');
@@ -233,7 +254,7 @@ function recipe(){
  if(src)bits.push(/^https:\/\//.test(src)?`<a href="${esc(src)}" target="_blank" rel="noopener">${esc(src.replace(/^https:\/\/(www\.)?/,'').split('/')[0])}</a>`:'From '+esc(src));
  $('r-meta').innerHTML=bits.join(', ');
  const pk=r.photos.join();if($('r-pics').dataset.k!==pk){$('r-pics').dataset.k=pk;$('r-pics').innerHTML=r.photos.map((x,i)=>`<button type="button" aria-label="Show all of photo ${i+1}"><img src="${esc(pic(x))}" alt="Photo ${i+1} of ${esc(r.title)}"></button>`).join('')}$('r-pics').hidden=!pk;
- nutrition(r);
+ nutrition(r);shot(r);
  const base=r.servings||0,k=base?want/base:want;
  $('s-out').textContent=base?want+(want===1?' serving':' servings'):want===1?'1 batch':want+' batches';
  $('less').disabled=want<=1;$('s-note').hidden=k===1;
@@ -241,12 +262,12 @@ function recipe(){
  $('r-ol').innerHTML=r.steps.map(l=>`<li><span>${esc(l)}</span></li>`).join('')||'<p class="soft">No steps saved.</p>';
  $('r-nw').hidden=!r.notes;$('r-notes').textContent=r.notes||''}
 const read=()=>({...Object.fromEntries(F.map(k=>[k,$('f-'+k).value])),photos:[...fp],categories:[...fc]}),
- catPick=()=>$('f-cats').innerHTML=allCats(fc).map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${fc.includes(c)}">${esc(c)}</button>`).join(''),
+ catPick=()=>{$('f-shot').hidden=!fc.includes('Espresso');$('f-cats').innerHTML=allCats(fc).map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${fc.includes(c)}">${esc(c)}</button>`).join('')},
  pics=()=>{$('f-photos').hidden=!assets&&!fp.length;$('f-file').hidden=!assets;$('f-pics').innerHTML=fp.map((x,i)=>`<div><img src="${esc(pic(x))}" alt="Photo ${i+1}"><button type="button" data-i="${i}" aria-label="Remove photo ${i+1}">Remove</button></div>`).join('')},
  fill=v=>{F.forEach(k=>$('f-'+k).value=Array.isArray(v[k])?v[k].join('\n'):v[k]??'');fp=[...(v.photos||[])];fc=[...(v.categories||[])];pics();catPick()},
  dirty=()=>form!==null&&(JSON.stringify(read())!==clean||!!$('p-text').value.trim());
 function openForm(id){
- form=id;const r=all.get(id);$('f-h').textContent=id?'Edit recipe':'Add a recipe';$('paste').hidden=!!id;$('p-text').value='';fill(r||{});clean=JSON.stringify(read());
+ form=id;const r=all.get(id);$('f-h').textContent=id?'Edit recipe':'Add a recipe';$('paste').hidden=!!id;$('p-text').value='';fill(r||(filter==='=Espresso'?{categories:['Espresso']}:{}));clean=JSON.stringify(read());
  $('f-cancel').href=id?'#r-'+id:'#';}
 const view=v=>{for(const x of['list','recipe','form'])$('v-'+x).hidden=x!==v};
 let shown=null;
@@ -270,10 +291,12 @@ $('f').onsubmit=async e=>{
  if(!v.title.trim()){say('Give the recipe a name first.');$('f-title').focus();return}
  for(const[k,n]of[['servings','Servings'],['prep_min','Prep minutes'],['cook_min','Cook minutes']]){const t=v[k].trim();if(t&&!(/^\d{1,5}$/.test(t)&&(k!=='servings'||+t>0))){say(n+' needs to be a whole number.');$('f-'+k).focus();return}v[k]=t?+t:null}
  for(const[k,l]of NUT){const t=v[k].trim().replace(/,/g,'');if(t&&!(/^(\d+\.?\d*|\.\d+)$/.test(t)&&+t<1e5)){say(l+' needs to be a number.');$('f-'+k).focus();return}v[k]=t?+t:null}
+ for(const[k,l,,t]of ESP){const x=v[k].trim();if(t==='num'&&x&&!(/^(\d+\.?\d*|\.\d+)$/.test(x)&&+x<1e4)){if(!v.categories.includes('Espresso')){v[k]=null;continue}say(l+' needs to be a number.');$('f-'+k).focus();return}v[k]=t==='num'||t==='rate'?x?+x:null:x}
  if(v.kcal==null&&NK.some(k=>v[k]!=null)){say('Enter the calories too, or clear the other nutrition numbers.');$('f-kcal').focus();return}
  let src=v.source.trim();if(/^http:\/\//i.test(src))src='https'+src.slice(4);else if(/^www\.\S+$/i.test(src))src='https://'+src;
  const id=form||crypto.randomUUID(),now=new Date().toISOString(),old=all.get(id),
   r={...(({category,...x})=>x)(old||{favorite:false,created_at:now}),id,title:v.title.trim(),categories:v.categories,source:src,servings:v.servings,prep_min:v.prep_min,cook_min:v.cook_min,ingredients:lines(v.ingredients),steps:lines(v.steps),notes:v.notes.trim(),photos:v.photos,updated_at:now};
+ if(v.categories.includes('Espresso')||EK.some(k=>old&&k in old))for(const k of EK)r[k]=v[k];
  // An estimate follows the serving count; numbers changed by hand become the person's own.
  const same=old&&NK.every(k=>(old[k]??null)===v[k]),est=same&&old.nutrition_source==='estimate';
  for(const k of NK)r[k]=v[k]!=null&&est&&old.servings&&r.servings?Math.round(v[k]*old.servings/r.servings*10)/10:v[k];
