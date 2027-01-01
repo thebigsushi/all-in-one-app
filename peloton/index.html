@@ -8,7 +8,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1719);--ink:light-dark(#10272c,#e8f3f3);--soft:light-dark(#52696e,#9db5b8);--track:light-dark(#12505c,#12424c);--deep:light-dark(#0b3a44,#0a2c34);--line:light-dark(#d8e3e4,#27393d);--old:light-dark(#b9cdd0,#3f5a60);--new:light-dark(#12505c,#8fe3d6);--you:#8fe3d6}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1719);--ink:light-dark(#10272c,#e8f3f3);--soft:light-dark(#52696e,#9db5b8);--track:light-dark(#12505c,#12424c);--deep:light-dark(#0b3a44,#0a2c34);--line:light-dark(#d8e3e4,#27393d);--old:light-dark(#b9cdd0,#3f5a60);--new:light-dark(#12505c,#8fe3d6);--you:#8fe3d6;--month:#ffc24d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -33,11 +33,12 @@ input[type=text]{font:500 16px Barlow,system-ui,sans-serif;width:100%;min-height
 .lane{border-top:4px solid #fff;padding:14px 0 16px}.lane:last-child{border-bottom:4px solid #fff}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px}
 .big{font-size:46px}.big small{font:500 17px Barlow,system-ui,sans-serif}
-.run{position:relative;height:26px;margin:28px 0 24px;background:var(--deep);border-right:8px double #fff}
-.fill{height:100%;background:var(--you);transition:width .5s}
-.pin{position:absolute;font-size:14px;font-weight:600;white-space:nowrap}
-.pin.a{bottom:100%;color:var(--you)}.pin.b{top:100%}
+.key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;font-size:15px;font-weight:600}
+.mo{color:var(--month)}.yr{color:var(--you)}
+.run{position:relative;margin:4px 0 8px;background:var(--deep)}
+.fill{height:26px;background:var(--month)}.run.y{height:12px}.run.y .fill{height:100%;background:var(--you)}
 .tick{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff}
+.key .tick{position:static;display:inline-block;height:13px;margin-right:7px;vertical-align:-1px}
 </style>
 <header class="band" id="top">
  <div class="row"><div><h1>Beat 2026</h1><p id="when">Loading your totals</p></div>
@@ -85,11 +86,13 @@ function render(){
  $('lanes').innerHTML=K.map(k=>{
   const g=goal(k),d=sum(2027,k),p=g?Math.min(100,d/g*100):0,q=frac*100,
    before=MON.slice(0,cur).reduce((s,_,m)=>s+(+get(2027,m)[k]||0),0),t=Math.max(0,(g-before)/(12-cur)),
-   left=t-get(2027,cur)[k],gap=d-g*frac,won=g>0&&d>g,
-   note=won?'Goal beaten':left>0?`${f(k,left)} to go in ${MON[cur]}`:`${MON[cur]} target done`,
-   pos=x=>x>70?`right:${100-x}%`:`left:${x}%`;
+   md=get(2027,cur)[k],mp=!g?0:t?Math.min(100,md/t*100):100,left=t-md,gap=d-g*frac,won=g>0&&d>g,
+   note=won?'Goal beaten':left>0?`${f(k,left)} to go in ${MON[cur]}`:`${MON[cur]} target done`;
   return `<div class="lane"><div class="head"><p class="big">${f(k,d)} <small>of ${f(k,g)} ${NAME[k]}</small></p><p>${loaded?note:''}</p></div>
-  <div class="run"><div class="fill" style="width:${p}%"></div><i class="tick" style="left:${q}%"></i><span class="pin a" style="${pos(p)}">You</span><span class="pin b" style="${pos(q)}">Even pace${frac&&!won?`, you're ${f(k,Math.abs(gap))} ${gap<0?'behind':'ahead'}`:''}</span></div></div>`}).join('');
+  <p class="key mo">${MON[cur]}: ${f(k,md)}${t?' of '+f(k,t):''}</p>
+  <div class="run"><div class="fill" style="width:${mp}%"></div></div>
+  <div class="run y"><div class="fill" style="width:${p}%"></div><i class="tick" style="left:min(${q}%,100% - 3px)"></i></div>
+  <p class="key"><span class="yr">Full year: ${p.toLocaleString('en-US',{maximumFractionDigits:p<10?1:0})}%</span><span><i class="tick"></i>Even pace${frac&&!won?`, you're ${f(k,Math.abs(gap))} ${gap<0?'behind':'ahead'}`:''}</span></p></div>`}).join('');
  const per=(k,size,one,many)=>{const n=Math.max(1,Math.round(goal(k)/52/size));return n+' '+(n===1?one:many)};
  $('week').hidden=!loaded;$('gs').hidden=!stretch;
  $('w-min').textContent=`Each week: ${f('min',goal('min')/52)} total minutes`;
