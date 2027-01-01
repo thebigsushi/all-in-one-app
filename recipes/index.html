@@ -87,7 +87,7 @@ form .w2{grid-column:span 2}form .w6{grid-column:1/-1}form input,form textarea{m
 <div id="msg" class="band" role="status" hidden></div>
 
 <section id="v-list">
- <header class="band dark"><div class="row between"><div><h1>My recipes</h1><p id="count">Loading your recipes</p></div><div class="row"><a class="btn" href="../">Home</a><a class="btn go" href="#new">Add recipe</a></div></div>
+ <header class="band dark"><div class="row between"><div><h1>My recipes</h1><p id="count">Loading your recipes</p></div><div class="row"><a class="btn" href="../">Home</a><button type="button" id="rand" hidden>Random recipe</button><a class="btn go" href="#new">Add recipe</a></div></div>
   <div id="find"><input id="q" type="search" placeholder="Search by name or ingredient" aria-label="Search recipes" autocomplete="off">
   <select id="sort" aria-label="Sort recipes"><option value="az">A to Z</option><option value="new">Newest first</option><option value="fast">Quickest</option></select></div>
   <div id="cats" class="row" role="group" aria-label="Filter recipes"></div></header>
@@ -99,7 +99,7 @@ form .w2{grid-column:span 2}form .w6{grid-column:1/-1}form input,form textarea{m
 </section>
 
 <section id="v-recipe" hidden>
- <header class="band dark"><div class="row between"><a class="btn" href="#">All recipes</a><div class="row"><button type="button" id="r-fav" class="star" aria-label="Favorite"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 6 6.500.8-4.800 4.500 1.300 6.500-5.800-3.300-5.800 3.300 1.300-6.500L2.700 9.600l6.500-.8z"/></svg></button><button type="button" id="r-share">Share</button><a class="btn" id="r-edit">Edit</a><button type="button" id="r-del">Delete</button></div></div>
+ <header class="band dark"><div class="row between"><a class="btn" href="#">All recipes</a><div class="row"><button type="button" id="r-fav" class="star" aria-label="Favorite"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 6 6.500.8-4.800 4.500 1.300 6.500-5.800-3.300-5.800 3.300 1.300-6.500L2.700 9.600l6.500-.8z"/></svg></button><button type="button" id="r-again" class="go" hidden>Another one</button><button type="button" id="r-share">Share</button><a class="btn" id="r-edit">Edit</a><button type="button" id="r-del">Delete</button></div></div>
   <h1 id="r-title"></h1><p id="r-meta"></p></header>
  <section id="r-shot" class="band" hidden><h2>Shot settings</h2><dl id="e-fig"></dl><p id="e-txt" class="soft"></p></section>
  <div id="r-body"><section id="r-ing" class="deep"><div id="r-pics" class="pics" hidden></div><h2>Ingredients</h2>
@@ -199,6 +199,16 @@ function parse(t){
 
 /* ---- views ---- */
 const allCats=more=>[...new Set([...CATS,...more])].sort((a,b)=>a.localeCompare(b));
+// Random recipe picks from what the list shows. With nothing filtered it keeps to meals, and it repeats nothing until every one has come up.
+const NOT_MEALS=['Appetizers','Beverages','Bread','Desserts','Espresso','Sauces','Side Dish','Snacks'],UNSURE=['Air Fryer','Experimenting','Social Media'],
+ // Saved only as Social Media, it's probably a meal. Saved only as Air Fryer or Experimenting, it's mostly sides and baking.
+ isMeal=c=>!c.length||c.some(x=>!NOT_MEALS.includes(x)&&!UNSURE.includes(x))||c.includes('Social Media')&&!c.some(x=>NOT_MEALS.includes(x));
+let hits=[],pool=[],seen=new Set(),lucky='';
+function random(fresh){
+ if(fresh){const wide=!filter&&!$('q').value.trim(),meals=hits.filter(r=>isMeal(r.categories));pool=(wide&&meals.length?meals:hits).map(r=>r.id)}
+ const live=pool.filter(i=>all.has(i));let left=live.filter(i=>!seen.has(i));
+ if(!left.length){live.forEach(i=>seen.delete(i));left=live.length>1?live.filter(i=>i!==cur):live}
+ if(!left.length)return;lucky=left[Math.floor(Math.random()*left.length)];seen.add(lucky);if(lucky===cur)return;location.hash='r-'+lucky}
 function list(){
  const rs=[...all.values()],q=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),s=$('sort').value,
   cats=allCats(rs.flatMap(r=>r.categories));
@@ -209,7 +219,7 @@ function list(){
  const hit=rs.filter(r=>(!filter||(filter==='*'?r.favorite:r.categories.includes(filter.slice(1))))&&(h=>q.every(w=>h.includes(w)))([r.title,...r.categories,r.source,isShot(r)?r.shot_beans||'':'',...r.ingredients].join(' ').toLowerCase()));
  hit.sort((a,b)=>(s==='new'?b.created_at.localeCompare(a.created_at):s==='fast'?(mins(a)||1e9)-(mins(b)||1e9):0)||a.title.localeCompare(b.title));
  $('count').textContent=!loaded?'Loading your recipes':hit.length<rs.length?`${hit.length} of ${rs.length} recipes`:rs.length===1?'1 recipe':rs.length?rs.length+' recipes':'Nothing saved yet';
- $('find').hidden=loaded&&!rs.length;$('empty').hidden=!loaded||!!rs.length;$('none').textContent=filter&&!q.length?`No recipes in ${filter==='*'?'Favorites':filter.slice(1)} yet.`:'No recipes match. Try a different word or category.';$('none').hidden=!rs.length||!!hit.length;$('ul').hidden=!hit.length;
+ hits=hit;$('rand').hidden=!hit.length;$('find').hidden=loaded&&!rs.length;$('empty').hidden=!loaded||!!rs.length;$('none').textContent=filter&&!q.length?`No recipes in ${filter==='*'?'Favorites':filter.slice(1)} yet.`:'No recipes match. Try a different word or category.';$('none').hidden=!rs.length||!!hit.length;$('ul').hidden=!hit.length;
  $('ul').innerHTML=hit.map(r=>`<li>${r.photos.length?`<img src="${esc(pic(r.photos[0]))}" alt="" loading="lazy">`:''}<a href="#r-${esc(r.id)}"><b>${esc(r.title)}</b>${esc([...(filter==='=Espresso'&&shotLine(r).length?shotLine(r):r.categories),mins(r)?time(mins(r)):'',r.servings?'Serves '+r.servings:''].filter(Boolean).join(', '))}</a><button type="button" class="star" data-id="${esc(r.id)}" aria-pressed="${!!r.favorite}" aria-label="Favorite ${esc(r.title)}">${STAR}</button></li>`).join('')}
 const fig=(n,k)=>n==null?'–':k==='kcal'||k==='sodium_mg'?Math.round(n).toLocaleString('en-US'):+n.toFixed(1),
  // The calorie tracker reads this from its address or its search box: whole numbers per serving, x if unknown. An address holds at most 128 characters after the #.
@@ -254,7 +264,7 @@ function recipe(){
  if(src)bits.push(/^https:\/\//.test(src)?`<a href="${esc(src)}" target="_blank" rel="noopener">${esc(src.replace(/^https:\/\/(www\.)?/,'').split('/')[0])}</a>`:'From '+esc(src));
  $('r-meta').innerHTML=bits.join(', ');
  const pk=r.photos.join();if($('r-pics').dataset.k!==pk){$('r-pics').dataset.k=pk;$('r-pics').innerHTML=r.photos.map((x,i)=>`<button type="button" aria-label="Show all of photo ${i+1}"><img src="${esc(pic(x))}" alt="Photo ${i+1} of ${esc(r.title)}"></button>`).join('')}$('r-pics').hidden=!pk;
- nutrition(r);shot(r);
+ $('r-again').hidden=lucky!==cur||pool.length<2;nutrition(r);shot(r);
  const base=r.servings||0,k=base?want/base:want;
  $('s-out').textContent=base?want+(want===1?' serving':' servings'):want===1?'1 batch':want+' batches';
  $('less').disabled=want<=1;$('s-note').hidden=k===1;
@@ -329,6 +339,7 @@ $('cats').onclick=e=>{const b=e.target.closest('button');if(b){filter=b.dataset.
 $('ul').onclick=e=>{const b=e.target.closest('.star');if(b){const id=b.dataset.id;fav(id);[...document.querySelectorAll('#ul .star')].find(x=>x.dataset.id===id)?.focus()}};
 $('n-est').onclick=estimate;
 $('n-copy').onclick=async()=>{const r=all.get(cur);try{await navigator.clipboard.writeText(code(r));say('Copied. Paste it into the search box in your calorie tracker.')}catch{say("Couldn't copy here. Use Add to calorie tracker instead.")}};
+$('rand').onclick=()=>random(true);$('r-again').onclick=()=>random();
 $('r-fav').onclick=()=>fav(cur);
 /* Share: a link that opens this one recipe, read-only and without signing in. Notes and photos are left out. */
 $('r-share').onclick=async()=>{const r=all.get(cur);if(!r||!ready())return;let url;

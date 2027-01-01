@@ -52,6 +52,16 @@ let n = 0; const ok = (name, v) => { assert(v, name); console.log('ok', ++n, nam
   await a.click('text="All recipes"'); await a.click('#cats [data-v="=Espresso"]'); const row = await a.innerText('#ul'); ok('the Espresso list shows settings and only espresso', row.includes('Grind 12') && row.includes('18 g in') && !row.includes('Test Soup'));
   if (process.env.SHOTS) await a.screenshot({path: process.env.SHOTS + '/espresso-list.png'});
   await a.click('#cats [data-v=""]'); await a.click('#ul >> text=Test Soup'); ok('other recipes have no shot settings', await a.isHidden('#r-shot') && await a.evaluate(async () => (await (await claude.use('db')).collection('recipes').get()).docs.every(d => d.data().title !== 'Test Soup' || !('shot_beans' in d.data()))));
+  // random recipe
+  const ids = await a.evaluate(async () => { const db = await claude.use('db'), id = {}; for (const [t, c] of [['Meal A', ['Main Course']], ['Meal B', ['Soups', 'Air Fryer']], ['Cake', ['Desserts']], ['Pie', ['Desserts']]]) { id[t] = crypto.randomUUID(); await db.doc('recipes/' + id[t]).set({title: t, categories: c, ingredients: [], steps: [], photos: [], created_at: new Date().toISOString()}); } return id; });
+  await a.goto(U + 'recipes/'); await a.reload(); await a.waitForSelector('#rand'); await a.click('#rand'); const got = [], title = () => a.textContent('#r-title');
+  for (let i = 0; i < 3; i++) { await a.waitForSelector('#r-again'); got.push(await title()); await a.click('#r-again'); await a.waitForFunction(t => document.getElementById('r-title').textContent !== t, got[i]); }
+  ok('random recipe shows every meal once, no desserts', [...got].sort().join() === 'Meal A,Meal B,Test Soup');
+  if (process.env.SHOTS) await a.screenshot({path: process.env.SHOTS + '/random.png'});
+  await a.click('text="All recipes"'); await a.waitForSelector('#rand'); if (process.env.SHOTS) await a.screenshot({path: process.env.SHOTS + '/random-list.png'});
+  await a.click('#cats [data-v="=Desserts"]'); await a.click('#rand'); await a.waitForSelector('#r-again'); ok('random recipe stays in the chosen category', ['Cake', 'Pie'].includes(await title()));
+  await a.click('text="All recipes"'); await a.click('#cats [data-v=""]'); await a.click('#ul >> text=Test Soup'); ok('no Another one button on a recipe opened by hand', await a.isHidden('#r-again'));
+  await a.evaluate(async ids => { const db = await claude.use('db'); for (const i of Object.values(ids)) await db.doc('recipes/' + i).delete(); }, ids);
   // recipe to calorie tracker
   await a.click('#n-send'); await a.waitForURL(/calories/); await a.waitForSelector('#d-t:has-text("Test Soup")'); ok('recipe reaches the calorie tracker', true);
   await a.click('#d-save'); await a.waitForFunction(() => document.body.textContent.includes('Test Soup')); await a.waitForTimeout(500);
